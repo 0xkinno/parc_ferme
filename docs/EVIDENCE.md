@@ -11,3 +11,15 @@ Numbers in the README and proof come from `docs/FACTS.json` and `measure/out/ope
 Steward, opened from Rovo chat on the development site, was asked "Trace PFD-111". It called the `pf-trace` action as the signed-in owner and returned: ASIL max D, independence required I3, status Signed, coverage 27 of 27 (0 hidden, 0 not yet in graph), impact summary 5 REVERIFY, 23 REVIEW, 0 NOT_AFFECTED, and a table of the 28 connected items (requirements with ASIL, tests, code, pages, a component, an earlier decision). It is the same engine the panel and the gate use.
 
 Not observed: the same tools from an outside MCP client. The client connected over OAuth and then failed listing tools with a protocol error before any call; the manifest follows the documented `rovo:mcp` shape.
+
+## Live fault campaign (21 Dec 2026)
+
+`node scripts/faults.mjs` against the development site: 20 runs hiding 1 to 3 of the three pages `PFD-111` reaches, 20 clean runs. Hidden items caught 38 of 38, signing refused 20 of 20, false alarms 0 of 20. Output: `measure/out/faults.json`. The signer view is the owner's REST read through the real `reachFrom`, the app view is the app's own reach, and reconciliation is the shipped engine.
+
+## Access request and grant (21 Dec 2026)
+
+Live through the operator trigger: request `PFD-155` filed for `PFD-111` with one page and no title, approved, the owner then read the page (HTTP 200, was 404), the trace showed 27 of 27, and the restriction was restored. The panel and release-room UI for the same flow shipped in the same deploy and are covered by 11 service tests.
+
+## NHTSA 2025 recalls
+
+`measure/nhtsa.mjs`, patterns pre-registered in PROOF.md: 891 vehicle recalls, 75 name software, 38 fixed over the air. The pre-registered "an earlier software update caused it" pattern matched 0. A labelled post hoc pattern matched the Jeep recall only.

@@ -1,12 +1,15 @@
 # Judge path
 
-Everything below is on a Jira site with the app installed. Two accounts are used so the hidden-item moment is real: an owner who can open everything, and a second member who cannot open one safety-case page.
+Install: __INSTALL_LINK__ . Film: __FILM_LINK__ .
 
-1. Open the demo project and open `PFD-111`. Below Linked work items there is the Parc Fermé panel.
-2. As the second member the panel reads "You can see 26 of 27 connected items" and says one page is hidden. The Sign button is disabled and the refusal names the reason.
-3. As the owner the panel reads 27 of 27 and the Sign button is enabled.
-4. Assign `PFD-111` to Scrutineer. It posts one summary comment and routes the change to an eligible signer.
-5. Sign as the owner, after deciding each item. The record shows who signed, what they saw, and the two hashes.
-6. Open the release room from the Jira apps menu for the evidence bundle. `node scripts/verify-bundle.mjs <file>` recomputes it offline.
+One account is enough. The demo hides one safety-case page from everyone except the app, so you see the held-item moment alone, and you play the vehicle maker's safety lead when you approve.
 
-Without installing anything, https://parc-ferme-wheat.vercel.app has the story and the proof.
+1. Install on a Jira and Confluence site where you are admin. Open **Release room** from the Apps menu and press **Load the safety case**. About a minute. Nothing outside the new project is touched.
+2. Open `PFD-111`. The Parc Fermé panel reads **26 of 27**. One page is held by the vehicle maker. Sign is refused and says why.
+3. Press **Ask for access**. A work item is filed: one Confluence page, no title.
+4. Release room, **Requests**, **Approve as safety lead**. Back on `PFD-111` the panel re-traces: **27 of 27**, the page marked "access granted".
+5. Decide each item and sign. The record shows who signed, what they saw, both hashes and the grant.
+6. Assign `PFD-111` to Scrutineer and read its comment. Ask Steward in Rovo chat to trace `PFD-111`.
+7. Download the evidence bundle and run `node scripts/verify-bundle.mjs <file>`.
+
+No install: https://parc-ferme-wheat.vercel.app/#try runs the same engine on a recorded run.

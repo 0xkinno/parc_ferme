@@ -24,3 +24,7 @@ One row per primitive. "Observed" means seen working on the development site. No
 - Teamwork Graph reads are user-only (`asApp` has no graph call), so Scrutineer on Vercel reads Jira and Confluence as the app and the panel reads the graph as the signer.
 - The demo load runs from a queue consumer because a resolver is limited to 25 seconds.
 - Task state lives on the work item (property `parc-ferme-task`), so the remote keeps no database.
+
+## Upgrade round, 21 Dec 2026
+
+Built: access request and grant loop (engine seal, ledger, service, resolvers, `pf-requests`, panel, Requests tab), reach map, dark theme, setup checklist, fault campaign, NHTSA count, MCP check, README, Devpost text, film guide, thumbnails. Observed live: request, approval and re-trace through the operator trigger. Not observed: the panel and Requests tab clicked by a person after this deploy, an outside MCP client, a second-site install, issue-link rows in the graph.

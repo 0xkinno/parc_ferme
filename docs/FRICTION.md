@@ -19,3 +19,15 @@ Found on 21 Dec 2026 by pushing a real signed decision (`setObjects`) after conn
 2. `atlassian:document` `type.category` is an upper-case enum (`DOCUMENT`), although the guide's example shows lower case words elsewhere.
 
 After both fixes the object `pf-PFD-111` was accepted (`ari:third-party:...pf-decisions::document/pf-PFD-111`).
+
+## Reading a decision back from Teamwork Graph
+
+After the connector accepted `pf-PFD-111`, the Atlassian MCP `getGraphObject` could not resolve its ARI (no provider found for the URL). "Decided before" is therefore served from the Forge ledger, which the connector push mirrors. The push is observed, the read-back by id is not.
+
+## MCP from an outside client
+
+OAuth consent succeeds from a generic client, then tool listing fails with `ProtocolError`. See [MCP.md](MCP.md). The same tool runs inside Rovo.
+
+## An app-only page restriction hides the page from site admins
+
+Restricting a Confluence page to the app makes it return 404 for the owner too, which is what lets one reviewer see the held-item moment alone. It also means the admin cannot open the page to check it. The release room's Requests tab is the only way to grant read.

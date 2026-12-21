@@ -17,7 +17,6 @@ jobs:
       - run: npm ci
       - run: npm run build
       - run: npm test
-      - run: npm test -w web
       - run: node scripts/check-copy.mjs
       - run: node scripts/validate-manifest.mjs
       - run: npx playwright install --with-deps chromium

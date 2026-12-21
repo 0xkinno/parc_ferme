@@ -10,6 +10,7 @@ import { Ledger, traceChange, TraceError, currentReachHash, reachFrom } from '@p
 import { signChange } from './service/sign';
 import { recheckAfterChange, validateGate } from './service/gate';
 import { DemoLoader } from './service/demo';
+import { restrictRead, clearRestriction, readers, grantRead } from './service/access';
 import { evidenceBundle, releaseView } from './service/release';
 import { actExplain, actFind, actRelease, actSigners, actTrace } from './service/actions';
 import { BANNER_REST } from './copy';
@@ -208,6 +209,17 @@ export const opsHandler = async (req: { headers: Record<string, string[]>; body?
       const t = await traceChange({ principal: { ...p, user: p.app }, kv, twg: null }, b.key);
       let detail: unknown; const out = await createPublisher(kv, b.siteUrl ?? '', async r => { try { const x: any = await (await import('@forge/teamwork-graph')).graph.setObjects(r); detail = x; return x; } catch (e: any) { detail = String(e?.message ?? e); return { success: false }; } }).publish(sig, t.analysis);
       return reply(200, { connected, result: out, detail });
+    } catch (e) { return reply(200, fail(e)); }
+  }
+  if (b.action === 'page.access') {
+    // Operator control of a page's read restriction, used by the fault campaign and by setup checks.
+    const p = principal({ accountId: 'app', cloudId: b.cloudId, siteUrl: b.siteUrl });
+    try {
+      const id = String(b.pageId);
+      if (b.mode === 'readers') return reply(200, { readers: await readers(p.app, id) });
+      if (b.mode === 'open') return reply(200, { ok: await clearRestriction(p.app, id) });
+      if (b.mode === 'grant') return reply(200, { ok: await grantRead(p.app, id, String(b.accountId)) });
+      return reply(200, await restrictRead(p.app, id, Array.isArray(b.accountIds) ? b.accountIds : []));
     } catch (e) { return reply(200, fail(e)); }
   }
   if (b.action === 'diag') return reply(200, (await kv.get('diag:lastTrace')) ?? null);

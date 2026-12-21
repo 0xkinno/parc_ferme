@@ -17,13 +17,14 @@ describe('demo loader', () => {
     expect(w.linkTypes).toEqual(expect.arrayContaining(['Implements', 'Verifies']));
     expect(w.issues.filter(i => i.labels?.includes('pf-kind-change')).length).toBe(30);
     expect(w.pages.length).toBe(demo.pages.length);
-    expect(w.pages.filter(p => p.hiddenFrom?.includes('*')).length).toBe(1);
+    expect(w.pages.filter(p => (p.hiddenFrom ?? []).length > 0).length).toBe(1);
     const prog = await kv.get<any>('demo:progress'); expect(prog.step).toBe('Done');
   });
   it('the restricted hazard page is hidden from a human but reachable by the app', async () => {
     const w = empty(); await new DemoLoader(principal(w, 'bob'), memoryKv()).load('PF');
     const haz = w.pages.find(p => p.title.includes('held by the vehicle maker'))!;
-    expect((await principal(w, 'bob').user.confluence(`/wiki/api/v2/pages/${haz.id}`)).status).toBe(403);
+    expect((await principal(w, 'carol').user.confluence(`/wiki/api/v2/pages/${haz.id}`)).status).toBe(403);
+    expect((await principal(w, 'bob').user.confluence(`/wiki/api/v2/pages/${haz.id}`)).status).toBe(200);
     expect((await principal(w, 'bob').app.confluence(`/wiki/api/v2/pages/${haz.id}`)).status).toBe(200);
   });
   it('links real GitHub sources to every created item', async () => {

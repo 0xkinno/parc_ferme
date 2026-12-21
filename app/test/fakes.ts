@@ -93,7 +93,7 @@ export function httpFor(w: World, actor: 'app' | string): Http {
     if (method === 'GET' && p === '/wiki/api/v2/spaces') return w.noConfluence ? json(404) : json(200, { results: [{ id: 's1', key: 'SC' }] });
     if (method === 'GET' && p === '/wiki/rest/api/user/current') return json(200, { accountId: 'app-account' });
     if (method === 'POST' && p === '/wiki/api/v2/pages') { const id = String(2000 + w.pages.length); w.pages.push({ id, title: (init.body as any).title }); return json(200, { id }); }
-    if (method === 'POST' && (m = /^\/wiki\/rest\/api\/content\/(\d+)\/restriction$/.exec(p))) { w.pages.find(x => x.id === m![1])!.hiddenFrom = ['*']; return json(200); }
+    if (method === 'PUT' && (m = /^\/wiki\/rest\/api\/content\/(\d+)\/restriction$/.exec(p))) { const ok = ((init.body as any).results[0].restrictions.user as Array<{ accountId: string }>).map(u => u.accountId); w.pages.find(x => x.id === m![1])!.hiddenFrom = w.users.map(u => u.accountId).filter(a => !ok.includes(a)); return json(200); }
     if (method === 'DELETE' && (m = /^\/wiki\/api\/v2\/pages\/(\d+)$/.exec(p))) { w.deleted.push(`page:${m[1]}`); return json(204); }
     return json(500, { error: `unhandled ${method} ${p}` });
   };

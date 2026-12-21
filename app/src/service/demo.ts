@@ -142,7 +142,9 @@ export class DemoLoader {
       if (r.status !== 200 && r.status !== 201) { this.notes.push(`page ${pg.id} returned ${r.status}`); continue; }
       const id = String(r.body.id); this.created.push({ type: 'page', id });
       if (pg.restricted && me.status === 200 && me.body?.accountId) {
-        const rr = await app.confluence(`/wiki/rest/api/content/${id}/restriction`, { method: 'POST', body: [{ operation: 'read', restrictions: { user: [{ type: 'known', accountId: me.body.accountId }] } }] });
+        // Readable by the app and by the person who loaded the demo, nobody else: the app reaches the page, the other signer cannot.
+        const who = [...new Set([me.body.accountId as string, this.p.accountId].filter(a => a && a !== 'app'))];
+        const rr = await app.confluence(`/wiki/rest/api/content/${id}/restriction`, { method: 'PUT', body: { results: [{ operation: 'read', restrictions: { user: who.map(accountId => ({ type: 'known', accountId })) } }] } });
         if (rr.status >= 300) this.notes.push(`could not restrict ${pg.id} (${rr.status})`);
       }
       const url = `${this.p.siteUrl}/wiki/spaces/${sp.body.results[0].key ?? 'SPACE'}/pages/${id}`;

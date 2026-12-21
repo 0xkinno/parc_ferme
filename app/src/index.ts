@@ -162,6 +162,15 @@ export const opsHandler = async (req: { headers: Record<string, string[]>; body?
     const p = principal({ accountId: 'app', cloudId: b.cloudId, siteUrl: b.siteUrl });
     return reply(200, await new DemoLoader({ ...p, user: p.app }, kv).reset());
   }
+  if (b.action === 'trace') {
+    // App-only view for checking the live data. The signer's own view is only available inside the panel.
+    const p = principal({ accountId: 'app', cloudId: b.cloudId, siteUrl: b.siteUrl });
+    try {
+      const t = await traceChange({ principal: { ...p, user: p.app }, kv, twg: null }, b.key);
+      const a = t.analysis;
+      return reply(200, { key: b.key, nodes: a.nodes.length, byKind: a.nodes.reduce((m: Record<string, number>, n) => ({ ...m, [n.kind]: (m[n.kind] ?? 0) + 1 }), {}), items: a.items.length, asilMax: a.asilMax, independence: a.independenceRequired, eligible: a.eligibleSigners.length, coverage: a.coverage, view: a.view, notes: t.notes, truncated: t.truncated, ms: 0 });
+    } catch (e) { return reply(200, fail(e)); }
+  }
   if (b.action === 'demo.progress') return reply(200, (await kv.get('demo:progress')) ?? null);
   if (b.action === 'signed') return reply(200, { signed: (await kv.get('decisions')) ?? null });
   return reply(400, { error: 'UNKNOWN_ACTION' });

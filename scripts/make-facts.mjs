@@ -31,6 +31,9 @@ const facts = {
   },
   faults: { faultRuns: fl.faultRuns, cleanRuns: fl.cleanRuns, hiddenInjected: fl.hiddenInjected, hiddenCaught: fl.hiddenCaught, signingRefusedOnFaults: fl.signingRefusedOnFaults, falseAlarms: fl.falseAlarms, at: fl.at.slice(0, 10) },
   nhtsa: { vehicleRecalls2025: nh.vehicleRecalls2025, softwareInDefect: nh.softwareInDefect.count, overTheAirRemedy: nh.overTheAirRemedy.count, earlierUpdateCausedIt: nh.earlierSoftwareChangeCausedIt.count },
+  demo: { connectedToChange: 27, heldFromSecondMember: 26, hazardPageHeldByMaker: 1 },
+  sourced: { volvoRecall25V392Vehicles: 11469, jeepRecall25V710VehiclesOver: 24000, note: 'Counts from the NHTSA recall notices linked in the README, not measured here.' },
+  batching: { sequentialSeconds: 22, batchedSeconds: 2.5, note: 'Measured 2026-12-21, see docs/PLATFORM_PROBE.md row 13.' },
   forge: { rovoActions: count(/^\s+- key: pf-[a-z]+\n\s+name:/gm), modulesDeclared: count(/^  [a-z]+:[a-z]*:?\s*$/gm) },
 };
 writeFileSync('docs/FACTS.json', JSON.stringify(facts, null, 2) + '\n');

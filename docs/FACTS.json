@@ -47,6 +47,21 @@
     "overTheAirRemedy": 38,
     "earlierUpdateCausedIt": 0
   },
+  "demo": {
+    "connectedToChange": 27,
+    "heldFromSecondMember": 26,
+    "hazardPageHeldByMaker": 1
+  },
+  "sourced": {
+    "volvoRecall25V392Vehicles": 11469,
+    "jeepRecall25V710VehiclesOver": 24000,
+    "note": "Counts from the NHTSA recall notices linked in the README, not measured here."
+  },
+  "batching": {
+    "sequentialSeconds": 22,
+    "batchedSeconds": 2.5,
+    "note": "Measured 2026-12-21, see docs/PLATFORM_PROBE.md row 13."
+  },
   "forge": {
     "rovoActions": 9,
     "modulesDeclared": 13

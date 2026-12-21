@@ -12,14 +12,16 @@ import recorded from './recorded.json';
 
 const REPO = 'https://github.com/0xkinno/parc_ferme';
 const HIDDEN_ID = 'page/3178501';
+const INSTALL = '__INSTALL_LINK__';
+const INSTALL_READY = !INSTALL.startsWith('__');
 type Who = 'owner' | 'second';
 type Rec = { changeKey: string; recordedAt: string; nodes: Array<{ id: string; kind: NodeKind; key?: string; title?: string; asil?: TraceNode['asil']; hop: number }>; edges: Array<{ from: string; to: string; rel: string }> };
 const rec = recorded as unknown as Rec;
 
 /** The same engine the Forge app runs, on the recorded reach of a real change. */
-function useReplay(who: Who) {
+function useReplay(who: Who, granted: boolean) {
   const out = useMemo(() => {
-    const visible = (id: string) => who === 'owner' || id !== HIDDEN_ID;
+    const visible = (id: string) => who === 'owner' || granted || id !== HIDDEN_ID;
     const changeId = rec.nodes.find(n => n.key === rec.changeKey)!.id;
     const raw: TraceNode[] = rec.nodes.filter(n => visible(n.id)).map(n => ({ ...n, via: 'jira', visibility: 'SEEN' }));
     const ids = new Set(raw.map(n => n.id));
@@ -31,7 +33,7 @@ function useReplay(who: Who) {
     const merged = mergeCoverage({ signerNodes: signer.nodes, signerEdges: signer.edges, appReach, appEdges, signerCanOpen: visible, kindsWithZeroFromGraph: new Set() });
     const traced = buildTrace(changeId, { nodes: merged.nodes, edges: merged.edges }, DEFAULT_POLICY);
     return { nodes: traced.nodes, edges: traced.edges, coverage: merged.coverage };
-  }, [who]);
+  }, [who, granted]);
   const [hash, setHash] = useState('');
   useEffect(() => { let on = true; snapshotHash({ changeKey: rec.changeKey, nodes: out.nodes, edges: out.edges, items: [], coverage: out.coverage }).then(h => on && setHash(h)); return () => { on = false; }; }, [out]);
   return { ...out, hash };
@@ -40,12 +42,13 @@ function useReplay(who: Who) {
 function Replay() {
   const [who, setWho] = useState<Who>('second');
   const [signed, setSigned] = useState(false);
-  const r = useReplay(who);
+  const [stage, setStage] = useState<'none' | 'asked' | 'granted'>('none');
+  const r = useReplay(who, stage === 'granted');
   const counted = r.nodes.filter(n => n.kind !== 'change');
   const total = counted.length;
   const c = r.coverage;
   const reduce = useReducedMotion();
-  useEffect(() => setSigned(false), [who]);
+  useEffect(() => { setSigned(false); setStage('none'); }, [who]);
   return (
     <section className="card" id="try" aria-labelledby="try-h">
       <h2 id="try-h">Try it here</h2>
@@ -58,8 +61,10 @@ function Replay() {
       <ul className="dots" aria-label="Connected items">
         {counted.map(n => <motion.li key={n.id} layout={!reduce} title={n.visibility === 'SEEN' ? `${n.kind}: ${n.key ?? n.title ?? ''}` : `${n.kind}, hidden from you`} className={n.visibility === 'SEEN' ? 'seen' : 'hid'} />)}
       </ul>
-      {c.complete ? <p className="ok">Everything is visible. The signer can decide each item and sign.</p>
-        : <p className="warn">{c.hiddenFromYou} connected item is hidden from you ({Object.entries(c.hiddenByKind).map(([k, v]) => `${v} ${k}`).join(', ')}). This analysis cannot be signed yet.</p>}
+      {c.complete ? <p className="ok">{stage === 'granted' ? 'Access granted by the vehicle maker\u2019s safety lead. All connected items are visible, and the grant is recorded.' : 'Everything is visible. The signer can decide each item and sign.'}</p>
+        : <p className="warn">{c.hiddenFromYou} connected item is held by someone else ({Object.entries(c.hiddenByKind).map(([k, v]) => `${v} ${k}`).join(', ')}). This analysis cannot be signed yet.</p>}
+      {!c.complete && stage === 'none' && <button className="ask" onClick={() => setStage('asked')}>Ask for access</button>}
+      {!c.complete && stage === 'asked' && <p className="note" role="status">Request filed as a Jira work item: 1 Confluence page, no title shown. Waiting for the safety lead. <button className="ask" onClick={() => setStage('granted')}>Approve as safety lead</button></p>}
       <button className="sign" disabled={!c.complete || signed} onClick={() => setSigned(true)}>{signed ? 'Signed' : 'Sign this impact analysis'}</button>
       {signed && <p className="ok" role="status">Signed against snapshot <code>{r.hash.slice(0, 16)}</code>. Any change to what the signer saw changes this value.</p>}
       <p className="mono">snapshot hash {r.hash ? r.hash.slice(0, 32) : '...'} (SHA-256 of the canonical trace, computed in this browser)</p>
@@ -102,14 +107,16 @@ const App = () => {
       <header className="top">
         <span className="mark">Parc Fermé</span>
         <nav aria-label="Main"><a href="#how">How it works</a><a href="#proof">Proof</a><a href="#judges">For judges</a></nav>
-        <span className="caps"><a className="cap primary" href="#judges">Install in Jira</a></span>
+        <span className="caps">{INSTALL_READY ? <a className="cap primary" href={INSTALL}>Install in Jira</a> : <a className="cap primary" href="#judges">Install in Jira</a>}</span>
       </header>
       <main>
         <section className="hero">
           <Hero />
           <p className="eyebrow">Jira and Confluence, ISO 26262</p>
           <h1>Every change to a car's software, traced before anyone signs.</h1>
-          <p className="lede">Parc Fermé shows a safety signer every item a change reaches, says which ones they cannot see, and refuses the signature until that is settled.</p>
+          <p className="recalls">In 2025, a Volvo update meant to fix a camera broke the brakes on 11,469 cars, and an over-the-air update left more than 24,000 Jeep Wrangler 4xe without drive power. <a href="https://www.nhtsa.gov/press-releases/volvo-recall-urgent-brake-failure-warning-select-vehicles">NHTSA 25V-392</a> · <a href="https://www.wardsauto.com/news/fca-recalls-24k-jeep-wrangler-4xe-failed-software-update-nhtsa/805016">25V-710</a></p>
+          <p className="lede">Parc Fermé gives automotive safety engineers the context to ship with confidence: it shows a signer every item a change reaches, says which ones they cannot see, and refuses the signature until that is settled.</p>
+          <p className="caps">{INSTALL_READY ? <a className="cap primary" href={INSTALL}>Install in Jira</a> : <a className="cap primary" href="#judges">Install in Jira</a>} <a className="cap" href="#try">Try it in the browser</a></p>
         </section>
         <Reveal><section id="moment">
           <h2>The moment</h2>
@@ -154,10 +161,10 @@ const App = () => {
           <h2>For judges</h2>
           <ol className="steps">
             <li>Open the demo project and the change <code>PFD-111</code> as the owner: 27 of 27, Sign enabled.</li>
-            <li>Open it as a second member: 26 of 27, one page hidden, Sign refused.</li>
+            <li>Open it as a second member: 26 of 27, one page held, Sign refused. Press Ask for access, then approve as the safety lead: 27 of 27.</li>
             <li>Assign it to Scrutineer and read its comment.</li>
           </ol>
-          <p><a href={`${REPO}/blob/main/docs/JUDGE.md`}>Judge path</a> · Install link and film are added at submission.</p>
+          <p><a href={`${REPO}/blob/main/docs/JUDGE.md`}>Judge path</a>{INSTALL_READY && <> · <a href={INSTALL}>Install in Jira</a></>}</p>
         </section>
         <footer>Credits: commaai MIT material · <a href={`${REPO}/blob/main/docs/PRIVACY.md`}>Privacy</a> · <a href={`${REPO}/blob/main/docs/TERMS.md`}>Terms</a> · MIT licence · Built by 0xkinno · Scrutineer endpoint <code>/api/a2a</code></footer>
       </main>

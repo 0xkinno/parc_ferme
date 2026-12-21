@@ -9,7 +9,6 @@ modules:
       resource: panel
       resolver:
         function: resolver
-      render: native
       title: Parc Fermé
       icon: resource:icons;mark.svg
   jira:globalPage:
@@ -17,7 +16,6 @@ modules:
       resource: room
       resolver:
         function: resolver
-      render: native
       title: Parc Fermé
       icon: resource:icons;mark.svg
   jira:adminPage:
@@ -25,7 +23,6 @@ modules:
       resource: settings
       resolver:
         function: resolver
-      render: native
       title: Parc Fermé settings
       useAsConfig: true
   jira:workflowValidator:
@@ -193,7 +190,7 @@ modules:
             streaming: true
   endpoint:
     - key: scrutineer-rpc
-      remote: scrutineer
+      remote: scrutineer-remote
       route:
         path: /api/a2a
       auth:
@@ -202,13 +199,12 @@ modules:
         appSystemToken:
           enabled: true
     - key: scrutineer-installed
-      remote: scrutineer
+      remote: scrutineer-remote
       route:
         path: /api/installed
   function:
     - key: resolver
       handler: index.resolver
-      timeoutSeconds: 300
     - key: validate
       handler: index.validate
     - key: onGraphChange
@@ -227,7 +223,7 @@ modules:
       handler: index.actReleaseFn
 
 remotes:
-  - key: scrutineer
+  - key: scrutineer-remote
     baseUrl: https://parc-ferme.vercel.app
     operations:
       - compute

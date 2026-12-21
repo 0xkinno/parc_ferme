@@ -11,6 +11,7 @@
     "engine",
     "core",
     "app",
+    "ui",
     "web",
     "measure"
   ],

@@ -1,51 +1,21 @@
-import api from '@forge/api';
 import type { TraceEdge, TraceNode } from '@parc-ferme/engine';
-import { type Principal, type TwgPort, type TwgView, asilOf, classifyRemoteLink, kindOf, parseIssue } from '@parc-ferme/core';
-import { QUERIES } from './queries';
-
-const op = (name: string) => `query ${name}($queryKey: String!, $params: CypherRequestParams, $first: Int, $after: String) {
-  customQuery(queryKey: $queryKey, queryParams: $params, first: $first, after: $after) {
-    edges { node { columns { key value { __typename
-      ... on CypherQueryResultNode { id data { __typename
-        ... on JiraWorkItem { id key summary }
-        ... on JiraWorkItemRemoteLink { title webUrl }
-        ... on ConfluencePage { id title }
-        ... on AtlassianUser { id }
-        ... on AtlassianTeam { id } } } } } } }
-    pageInfo { hasNextPage endCursor } } }`;
+import type { Principal, TwgPort, TwgView } from './ports.js';
+import { asilOf, classifyRemoteLink, kindOf, parseIssue } from './kinds.js';
+import { QUERIES } from './queries.js';
 
 export interface Row { [column: string]: { __typename: string; [k: string]: any } | undefined }
 export type Runner = (name: string, queryKey: string, params: object, maxPages?: number) => Promise<{ rows: Row[]; partial: boolean }>;
 
-/** Runs a persisted query as the signed-in user. A missing scope gives an empty, successful answer. */
-export const runAsUser: Runner = async (name, queryKey, params, maxPages = 6) => {
-  const rows: Row[] = []; let after: string | undefined; let partial = false;
-  for (let page = 0; page < maxPages; page++) {
-    const res: any = await api.asUser().requestTeamworkGraph(op(name), { queryKey, params, first: 25, ...(after ? { after } : {}) }, name);
-    const body = typeof res?.json === 'function' ? await res.json() : res;
-    const cq = body?.data?.customQuery;
-    if (!cq) throw Object.assign(new Error(body?.errors?.[0]?.message ?? 'graph error'), { code: body?.errors?.[0]?.extensions?.code });
-    for (const e of cq.edges ?? []) {
-      const row: Row = {};
-      for (const c of e.node?.columns ?? []) row[c.key] = c.value?.data ? { __typename: c.value.data.__typename, ...c.value.data } : { __typename: c.value?.__typename };
-      rows.push(row);
-    }
-    if (!cq.pageInfo?.hasNextPage) { after = undefined; break; }
-    after = cq.pageInfo.endCursor; if (page === maxPages - 1) partial = true;
-  }
-  return { rows, partial };
-};
-
 export const issueAri = (cloudId: string, issueId: string) => `ari:cloud:jira:${cloudId}:issue/${issueId}`;
 
-export interface TwgConfig { keys: Record<string, string>; run?: Runner }
+export interface TwgConfig { keys: Record<string, string>; run: Runner }
 
 /**
  * Teamwork Graph read as the signer. The graph decides which linked items exist for this person;
  * ordinary REST as the same person only classifies what the graph already returned.
  */
 export function createTwg(p: Principal, cfg: TwgConfig): TwgPort {
-  const run = cfg.run ?? runAsUser;
+  const run = cfg.run;
   const key = (k: string) => { const v = cfg.keys[k]; if (!v) throw new Error(`Teamwork Graph query "${k}" is not registered.`); return v; };
 
   return {

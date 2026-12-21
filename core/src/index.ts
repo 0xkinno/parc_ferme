@@ -4,3 +4,6 @@ export * from './reach.js';
 export * from './tracer.js';
 export * from './ledger.js';
 export * from './util.js';
+export * from './queries.js';
+export * from './twg.js';
+export * from './twgDoc.js';

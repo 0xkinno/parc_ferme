@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { createTwg, issueAri, type Runner, type Row } from '../src/adapters/twg';
-import { QUERIES } from '../src/adapters/queries';
+import { createTwg, issueAri, type Runner, type Row } from '@parc-ferme/core';
+import { QUERIES } from '@parc-ferme/core';
 import { world, principal } from './fakes';
 
 const keys = { links: 'k1', remoteLinks: 'k2', commits: 'k3', teams: 'k4', page: 'k5' };

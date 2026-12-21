@@ -1,7 +1,8 @@
 import Resolver from '@forge/resolver';
 import { GATE, DEFAULT_POLICY, REFUSAL, INELIGIBLE, coverageSentence, hiddenSentence, type Policy } from '@parc-ferme/engine';
 import { appPrincipal, kv, principal } from './adapters/forge';
-import { createTwg } from './adapters/twg';
+import { createTwg } from '@parc-ferme/core';
+import { runAsUser } from './adapters/twgRunner';
 import queryKeys from './adapters/queryKeys.json';
 import { createPublisher, onConnectionChange } from './connector/publisher';
 import { Ledger, traceChange, TraceError, currentReachHash } from '@parc-ferme/core';
@@ -17,7 +18,7 @@ const keys = queryKeys as Record<string, string>;
 const hasKeys = () => Object.keys(keys).length > 0;
 const deps = (ctx: Ctx) => {
   const p = principal(ctx);
-  return { principal: p, kv, twg: hasKeys() ? createTwg(p, { keys }) : null };
+  return { principal: p, kv, twg: hasKeys() ? createTwg(p, { keys, run: runAsUser }) : null };
 };
 const fail = (e: unknown) => {
   if (e instanceof TraceError) return { error: e.code, message: e.message };

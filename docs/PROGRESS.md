@@ -1,0 +1,23 @@
+# Progress
+
+One row per primitive. "Observed" means seen working on the development site. Nothing is marked observed that was not.
+
+| Primitive | State |
+|---|---|
+| Engine (trace, coverage, independence, hashes) | Built, 110 tests, observed through the panel |
+| Issue panel as owner and as a second member | Observed. Second member sees 26 of 27 with one page hidden, signing held |
+| Hidden page from a Confluence restriction | Observed on `PFD-111` |
+| Scrutineer assign, draft, comment, route | Observed on `PFD-111` (Vercel remote, A2A, system token) |
+| Teamwork Graph reads as the signer | Partly observed: remote links, pages and commits return; issue links return no rows on this site, so the Jira view fills the gap and the panel says so |
+| Teamwork Graph teams | Answers empty on this site; Jira groups are used and the panel says so |
+| Sign flow, Gate, staleness trigger | Built and tested, not yet observed live |
+| Evidence bundle and offline verifier | Built and tested, not yet observed live |
+| Connector push of signed decisions | Built, connector not yet connected in admin |
+| Rovo actions, Steward, MCP | Declared in the manifest, not yet observed |
+| Production deploy and second-site install | Not done |
+
+## Design decisions from the probe
+
+- Teamwork Graph reads are user-only (`asApp` has no graph call), so Scrutineer on Vercel reads Jira and Confluence as the app and the panel reads the graph as the signer.
+- The demo load runs from a queue consumer because a resolver is limited to 25 seconds.
+- Task state lives on the work item (property `parc-ferme-task`), so the remote keeps no database.

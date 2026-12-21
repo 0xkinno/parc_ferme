@@ -32,4 +32,9 @@ post-hoc variant that maps them lifts file recall to 84.6% at 10.73 files per co
 sensitivity check, not as the result.
 
 ## F2. Platform findings
-(filled from the live probe, Section 11 of the build plan. Nothing is claimed here until it is observed.)
+
+Full table in `docs/PLATFORM_PROBE.md`. The three that change a design:
+
+1. **The graph is user-only.** `asApp` has no `requestTeamworkGraph`. An agent running as the app cannot read it, so the panel reads the graph as the signer and Scrutineer reads Jira and Confluence as the app. The two are never merged: that gap is the product.
+2. **Registered queries are directional and keyed by `ari`.** Undirected patterns are refused. Pages match on `ari`.
+3. **A sequential walk breaks a 25 second limit.** Walking 67 linked items one request at a time took 22 seconds. Batching the issue reads and sharing remote-link reads took 2.5 seconds, with the same 67 nodes.

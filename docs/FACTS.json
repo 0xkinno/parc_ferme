@@ -1,0 +1,37 @@
+{
+  "generatedBy": "node scripts/make-facts.mjs",
+  "tests": {
+    "engine": {
+      "passed": 110,
+      "failed": 0,
+      "files": 6
+    },
+    "app": {
+      "passed": 56,
+      "failed": 0,
+      "files": 6
+    },
+    "web": {
+      "passed": 5,
+      "failed": 0,
+      "files": 1
+    },
+    "total": 171
+  },
+  "opendbc": {
+    "commitsInRange": 1592,
+    "commitsThatChangedASafetyTest": 209,
+    "traceableCommits": 173,
+    "fileRecallTracePct": 74.49,
+    "fileRecallPathFilterPct": 79.42,
+    "filesPerCommitTrace": 10.03,
+    "filesPerCommitPathFilter": 21.85,
+    "commitPrecisionTracePct": 14.37,
+    "commitPrecisionPathFilterPct": 46.36,
+    "onlyTraceFinds": 25
+  },
+  "forge": {
+    "rovoActions": 8,
+    "modulesDeclared": 12
+  }
+}

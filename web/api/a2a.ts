@@ -7,7 +7,7 @@ export const config = { maxDuration: 300 };
 
 const appId = () => process.env.FORGE_APP_ID ?? '';
 
-export default async function handler(req: Request): Promise<Response> {
+export async function POST(req: Request): Promise<Response> {
   const fit = await verifyFit(req, appId());
   if (!fit) return new Response('Unauthorized', { status: 401 });
   const cloudId = cloudIdOf(fit);
@@ -62,4 +62,5 @@ export default async function handler(req: Request): Promise<Response> {
   if (method === 'SubscribeToTask') return rpcError(id, -32004, 'Task is not streaming');
   return rpcError(id, -32601, 'Method not found');
 }
+export const GET = () => Response.json({ ok: true, service: 'scrutineer', protocol: 'A2A 1.0' });
 export { issueOfTask };

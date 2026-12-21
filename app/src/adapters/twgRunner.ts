@@ -2,10 +2,10 @@ import api from '@forge/api';
 import { graphqlDocument, type Row, type Runner } from '@parc-ferme/core';
 
 /** Runs a persisted query as the signed-in user. A missing scope gives an empty, successful answer. */
-export const runAsUser: Runner = async (name, queryKey, params, maxPages = 6) => {
+const make = (who: 'asUser' | 'asApp'): Runner => async (name, queryKey, params, maxPages = 6) => {
   const rows: Row[] = []; let after: string | undefined; let partial = false;
   for (let page = 0; page < maxPages; page++) {
-    const res: any = await api.asUser().requestTeamworkGraph(graphqlDocument(name), { queryKey, params, first: 25, ...(after ? { after } : {}) }, name);
+    const res: any = await (api as any)[who]().requestTeamworkGraph(graphqlDocument(name), { queryKey, params, first: 25, ...(after ? { after } : {}) }, name);
     const body = typeof res?.json === 'function' ? await res.json() : res;
     const cq = body?.data?.customQuery;
     if (!cq) throw Object.assign(new Error(body?.errors?.[0]?.message ?? 'graph error'), { code: body?.errors?.[0]?.extensions?.code });
@@ -20,3 +20,7 @@ export const runAsUser: Runner = async (name, queryKey, params, maxPages = 6) =>
   return { rows, partial };
 };
 
+
+export const runAsUser: Runner = make('asUser');
+/** Operator checks only: the app's own view of the graph, not a person's. */
+export const runAsApp: Runner = make('asApp');

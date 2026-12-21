@@ -54,7 +54,7 @@ export function createTwg(p: Principal, cfg: TwgConfig): TwgPort {
           edges.push({ from, to: id, rel: 'documents', via: 'twg' });
         }
       }
-      return { nodes, edges };
+      return { nodes, edges, counts: { linksOut: out.rows.length, linksIn: inn.rows.length, remoteLinks: remote.rows.length, partial: [out, inn, remote].filter(x => x.partial).length } };
     },
 
     async teams(accounts) {

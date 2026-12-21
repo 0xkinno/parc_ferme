@@ -63,6 +63,7 @@ export async function traceChange(deps: TraceDeps, changeKey: string, policyOver
       const change = appReach.nodes.find(n => n.id === appReach.changeId)!;
       signerRaw = { nodes: [toNode(change, 'SEEN', 'jira'), ...t.nodes.filter(n => n.id !== appReach.changeId)], edges: t.edges };
       view = 'TWG';
+      if (t.counts) notes.push(`Teamwork Graph rows: ${Object.entries(t.counts).map(([k, v]) => `${k} ${v}`).join(', ')}.`);
     } catch (e) { notes.push(`Teamwork Graph unavailable: ${(e as Error).message}`); }
   }
   if (!signerRaw) {
@@ -97,10 +98,15 @@ export async function traceChange(deps: TraceDeps, changeKey: string, policyOver
   }
   const merged = mergeCoverage({
     signerNodes: signer.nodes, signerEdges: signer.edges,
-    appReach: appReach.nodes.map(n => ({ id: n.id, kind: n.kind, key: n.key, title: n.title, asil: n.asil, owner: n.owner, hop: n.hop })),
+    appReach: appReach.nodes.filter(n => n.kind !== 'component').map(n => ({ id: n.id, kind: n.kind, key: n.key, title: n.title, asil: n.asil, owner: n.owner, hop: n.hop })),
     appEdges: appReach.edges, signerCanOpen: id => open.get(id) ?? false, kindsWithZeroFromGraph: zero,
   });
   let nodes = merged.nodes; let edges = merged.edges;
+  // Components are labels and Jira components, not permission-gated content: they are never counted hidden.
+  { const have = new Set(nodes.map(n => n.id));
+    for (const k of comps) if (!have.has(k.id)) nodes = [...nodes, toNode(k, 'SEEN', 'jira')];
+    const ids = new Set(nodes.map(n => n.id));
+    for (const e of appReach.edges) if (compIds.has(e.to) && ids.has(e.from) && !edges.some(x => x.from === e.from && x.to === e.to && x.rel === e.rel)) edges = [...edges, e]; }
 
   // Earlier signed decisions on the same components: what was already decided.
   const earlier = await ledger.decisionsFor(appReach.components, changeKey);

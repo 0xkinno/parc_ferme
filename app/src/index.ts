@@ -3,7 +3,7 @@ import { Queue } from '@forge/events';
 import { GATE, DEFAULT_POLICY, REFUSAL, INELIGIBLE, coverageSentence, hiddenSentence, type Policy } from '@parc-ferme/engine';
 import { appPrincipal, kv, principal } from './adapters/forge';
 import { createTwg } from '@parc-ferme/core';
-import { runAsUser } from './adapters/twgRunner';
+import { runAsApp, runAsUser } from './adapters/twgRunner';
 import queryKeys from './adapters/queryKeys.json';
 import { createPublisher, onConnectionChange } from './connector/publisher';
 import { Ledger, traceChange, TraceError, currentReachHash } from '@parc-ferme/core';
@@ -32,6 +32,7 @@ resolver.define('trace', async ({ payload, context }: any) => {
   try {
     const d = deps(context); const ledger = new Ledger(kv);
     const t = await traceChange(d, payload.key);
+    if (t.analysis.view === 'TWG') await kv.set('diag:lastTrace', { key: payload.key, by: context.accountId, at: t.analysis.tracedAt, coverage: t.analysis.coverage, notes: t.notes, nodes: t.analysis.nodes.length });
     const sig = await ledger.getSignature(payload.key);
     const state = !sig ? 'UNSIGNED' : sig.reachHash !== t.reachHash ? 'STALE' : 'SIGNED';
     return {
@@ -170,6 +171,14 @@ export const opsHandler = async (req: { headers: Record<string, string[]>; body?
       const a = t.analysis;
       return reply(200, { key: b.key, nodes: a.nodes.length, byKind: a.nodes.reduce((m: Record<string, number>, n) => ({ ...m, [n.kind]: (m[n.kind] ?? 0) + 1 }), {}), items: a.items.length, asilMax: a.asilMax, independence: a.independenceRequired, eligible: a.eligibleSigners.length, coverage: a.coverage, view: a.view, notes: t.notes, truncated: t.truncated, ms: 0 });
     } catch (e) { return reply(200, fail(e)); }
+  }
+  if (b.action === 'diag') return reply(200, (await kv.get('diag:lastTrace')) ?? null);
+  if (b.action === 'twg') {
+    const { QUERIES } = await import('@parc-ferme/core');
+    const q = QUERIES[b.query as string]; if (!q) return reply(400, { error: 'UNKNOWN_QUERY' });
+    const param = q.paramsSchema[0]!.name;
+    try { const out = await runAsApp(q.name, (keys as Record<string, string>)[b.query]!, { [param]: b.value }); return reply(200, { rows: out.rows.slice(0, 5), count: out.rows.length }); }
+    catch (e) { return reply(200, { error: (e as Error).message, code: (e as any).code }); }
   }
   if (b.action === 'demo.progress') return reply(200, (await kv.get('demo:progress')) ?? null);
   if (b.action === 'signed') return reply(200, { signed: (await kv.get('decisions')) ?? null });

@@ -236,7 +236,7 @@ modules:
 
 remotes:
   - key: scrutineer-remote
-    baseUrl: https://parc-ferme.vercel.app
+    baseUrl: https://parc-ferme-wheat.vercel.app
     operations:
       - compute
       - fetch

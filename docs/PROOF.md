@@ -64,4 +64,12 @@ Playwright against the dev site, at least 5 runs per step, min and max reported.
 trace and Vercel function milliseconds are counted for the cost line.
 
 ## Deviations
-(none yet)
+Appended 21 Dec 2026, after the first run. The pre-registered definitions above were not changed.
+
+- The primary result is the pre-registered one. 35 traceable commits had no flagged test. 24 of them
+  changed `opendbc/safety/safety/safety_<name>.h`, the layout before 17 May 2025 (commit 51203122 renamed
+  it to `opendbc/safety/modes/`). The component map was built from the end-of-range layout, as registered,
+  so it did not know the old names.
+- Post hoc, labelled as such: a third analysis (`postHocLegacyLayout` in `measure/out/opendbc.json`) maps
+  the old paths onto the new names and changes nothing else. It is a sensitivity check on the map, not the
+  headline. It was written after seeing the misses, so it carries less weight than the primary result.

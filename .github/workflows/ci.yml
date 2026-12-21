@@ -20,3 +20,6 @@ jobs:
       - run: npm test -w web
       - run: node scripts/check-copy.mjs
       - run: node scripts/validate-manifest.mjs
+      - run: npx playwright install --with-deps chromium
+      - run: cd web && npx vite build
+      - run: node scripts/a11y.mjs

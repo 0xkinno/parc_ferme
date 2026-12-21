@@ -67,7 +67,47 @@ Pre-registered on real history, results read from `measure/out/opendbc.json` (`n
 
 The trace names half as many files for slightly lower recall, and finds 25 commits the path filter cannot see. As a commit-level alarm it is worse, and the report says so. See [docs/PROOF.md](docs/PROOF.md) and [docs/FINDINGS.md](docs/FINDINGS.md).
 
-171 tests pass (110 engine, 56 app, 5 Scrutineer). Source: `docs/FACTS.json`, written by `node scripts/make-facts.mjs`.
+187 tests pass (110 engine, 69 app, 8 web: Scrutineer and the recorded replay). Source: `docs/FACTS.json`, written by `node scripts/make-facts.mjs`.
+
+## Claims and where they are tested
+
+| Claim | Code | Test |
+|---|---|---|
+| Signing is refused while any connected item is hidden from the signer | `engine/src/coverage.ts`, `app/src/service/sign.ts` | `engine/test/coverage.test.ts`, `app/test/service.test.ts` |
+| The signature binds a SHA-256 of the canonical trace | `engine/src/signature.ts` | `engine/test/signature.test.ts` |
+| A tampered evidence bundle fails offline verification | `scripts/verify-bundle.mjs` | `engine/test/bundle-cli.test.ts` |
+| Independence level follows the ASIL and the signer's team | `engine/src/independence.ts` | `engine/test/independence.test.ts` |
+| The gate holds a change that is unsigned or changed after signing | `app/src/service/gate.ts` | `app/test/service.test.ts` |
+| The trace is read as the signer, never as the app | `core/src/tracer.ts`, `core/src/reach.ts` | `app/test/reach.test.ts`, `app/test/twg.test.ts` |
+| Scrutineer rejects forged, expired and wrong-audience tokens | `web/lib/forge.ts` | `web/test/scrutineer.test.ts` |
+| The public replay runs the same engine and the same hash | `web/src/main.tsx` | `web/test/recorded.test.ts` |
+| The load-and-reset demo leaves a judge's own items alone | `app/src/service/demo.ts` | `app/test/loader.test.ts` |
+
+## Judging criteria map
+
+| Criterion | Where to look |
+|---|---|
+| Technological implementation | Forge modules in `app/manifest.yml`; Teamwork Graph reads in `core/src/twg.ts`; platform findings in [docs/PLATFORM_PROBE.md](docs/PLATFORM_PROBE.md) |
+| Design | [docs/DESIGN.md](docs/DESIGN.md), the landing and the Jira panel |
+| Potential impact | The problem section above and [docs/PROOF.md](docs/PROOF.md) |
+| Quality of the idea | Agents decide what to do, code decides what is true; see How it works |
+| Evidence | [docs/EVIDENCE.md](docs/EVIDENCE.md), [docs/TIMINGS.md](docs/TIMINGS.md), [docs/ABSORB.md](docs/ABSORB.md) |
+
+## Run it, deploy it
+
+```bash
+npm ci && npm run build && npm test
+cd app && forge deploy -e development && forge install --upgrade -e development -s <site> -p Jira
+npm run timings        # latency of the deployed app, writes docs/TIMINGS.md
+node scripts/a11y.mjs  # axe WCAG 2.1 AA on the built landing
+npx parcferme-verify bundle.json
+```
+
+The steps for a site admin (connector, tools, install link) are in [docs/HUMAN_STEPS.md](docs/HUMAN_STEPS.md).
+
+## Repository map
+
+`engine/` pure decision code (trace, coverage, independence, hash). `core/` Teamwork Graph and Jira readers, ledger. `app/` the Forge app. `web/` landing and the Scrutineer remote. `measure/` the pre-registered history study. `scripts/` checks and tools. `docs/` evidence.
 
 ## What it will not do
 

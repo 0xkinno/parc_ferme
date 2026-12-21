@@ -7,16 +7,16 @@
       "files": 6
     },
     "app": {
-      "passed": 56,
+      "passed": 69,
       "failed": 0,
-      "files": 6
+      "files": 7
     },
     "web": {
-      "passed": 5,
+      "passed": 8,
       "failed": 0,
-      "files": 1
+      "files": 2
     },
-    "total": 171
+    "total": 187
   },
   "opendbc": {
     "commitsInRange": 1592,
@@ -32,6 +32,6 @@
   },
   "forge": {
     "rovoActions": 8,
-    "modulesDeclared": 12
+    "modulesDeclared": 13
   }
 }

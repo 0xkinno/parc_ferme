@@ -1,6 +1,7 @@
 import type { TraceEdge, Policy } from '@parc-ferme/engine';
 import { DEFAULT_POLICY } from '@parc-ferme/engine';
 import type { Apis, ReachNode, ReachResult } from './ports.js';
+import { pool } from './util.js';
 import { asilOf, classifyRemoteLink, componentsOf, kindOf, parseIssue, type IssueLite } from './kinds.js';
 
 const FIELDS = 'summary,issuetype,labels,components,assignee,reporter,issuelinks';
@@ -19,6 +20,22 @@ export async function getPageTitle(apis: Apis, pageId: string): Promise<string |
   return r.body?.title ?? '';
 }
 
+/** Many work items in one request. A person's own permissions decide which ones come back. */
+export async function getIssues(apis: Apis, ids: string[]): Promise<Map<string, IssueLite | null>> {
+  const out = new Map<string, IssueLite | null>();
+  for (let i = 0; i < ids.length; i += 50) {
+    const chunk = ids.slice(i, i + 50);
+    const r = await apis.jira(`/rest/api/3/search/jql?jql=${encodeURIComponent(`id in (${chunk.join(',')})`)}&fields=${FIELDS}&maxResults=100`);
+    if (r.status === 200 && Array.isArray(r.body?.issues)) {
+      for (const raw of r.body.issues) { const it = parseIssue(raw); out.set(it.id, it); }
+      for (const id of chunk) if (!out.has(id)) out.set(id, null);
+    } else {
+      await pool(chunk, 8, async id => { out.set(id, await getIssue(apis, id)); });
+    }
+  }
+  return out;
+}
+
 async function remoteLinks(apis: Apis, issueId: string): Promise<Array<{ title: string; url: string }>> {
   const r = await apis.jira(`/rest/api/3/issue/${encodeURIComponent(issueId)}/remotelink`);
   if (r.status !== 200 || !Array.isArray(r.body)) return [];
@@ -29,7 +46,9 @@ async function remoteLinks(apis: Apis, issueId: string): Promise<Array<{ title: 
  * Walks issue links, remote links and Confluence page links from the change as one caller.
  * Run with app apis it is the app's reach. Run with user apis it is the REST view of that person.
  */
-export async function reachFrom(apis: Apis, changeKey: string, policy: Policy = DEFAULT_POLICY): Promise<ReachResult | null> {
+export type RemoteCache = Map<string, Promise<Array<{ title: string; url: string }>>>;
+
+export async function reachFrom(apis: Apis, changeKey: string, policy: Policy = DEFAULT_POLICY, shared?: { cache: RemoteCache; apis: Apis }): Promise<ReachResult | null> {
   const start = await getIssue(apis, changeKey);
   if (!start) return null;
   const nodes = new Map<string, ReachNode>();
@@ -55,39 +74,61 @@ export async function reachFrom(apis: Apis, changeKey: string, policy: Policy = 
   compNodes(start, 0);
   if (start.reporter) authors.add(start.reporter);
 
-  while (queue.length) {
-    const { issue, hop } = queue.shift()!;
-    if (hop >= policy.hopLimit) continue;
-    const rls = await remoteLinks(apis, issue.id);
-    for (const rl of rls) {
-      const c = classifyRemoteLink(rl.url);
-      if (!c) continue;
-      if (c.kind === 'code') {
-        const cid = `code/${c.ref}`;
-        if (!nodes.has(cid)) nodes.set(cid, { id: cid, kind: 'code', key: rl.title || c.ref, title: rl.title || c.ref, hop: hop + 1 });
-        addEdge(idOf(issue), cid, 'remote_link', 'jira');
-      } else {
-        const pid = `page/${c.pageId}`;
-        if (!nodes.has(pid)) {
-          const title = await getPageTitle(apis, c.pageId);
-          if (title !== null) nodes.set(pid, { id: pid, kind: 'page', key: c.pageId, title, hop: hop + 1 });
+  // Level by level, with each level fetched concurrently. Results are applied in a fixed order, so the output is deterministic.
+  let level = queue.splice(0);
+  while (level.length) {
+    const live = level.filter(x => x.hop < policy.hopLimit);
+    if (!live.length) break;
+    const rlsAll = await pool(live, 8, x => {
+      if (!shared) return remoteLinks(apis, x.issue.id);
+      let pr = shared.cache.get(x.issue.id);
+      if (!pr) { pr = remoteLinks(shared.apis, x.issue.id); shared.cache.set(x.issue.id, pr); }
+      return pr;
+    });
+    const pageIds = new Set<string>();
+    for (const rls of rlsAll) for (const rl of rls) { const c = classifyRemoteLink(rl.url); if (c && c.kind !== 'code' && !nodes.has(`page/${c.pageId}`)) pageIds.add(c.pageId); }
+    const titles = new Map<string, string | null>();
+    await pool([...pageIds], 8, async id => { titles.set(id, await getPageTitle(apis, id)); });
+    const wanted: string[] = [];
+    live.forEach(({ issue, hop }, i) => {
+      for (const rl of rlsAll[i]!) {
+        const c = classifyRemoteLink(rl.url);
+        if (!c) continue;
+        if (c.kind === 'code') {
+          const cid = `code/${c.ref}`;
+          if (!nodes.has(cid)) nodes.set(cid, { id: cid, kind: 'code', key: rl.title || c.ref, title: rl.title || c.ref, hop: hop + 1 });
+          addEdge(idOf(issue), cid, 'remote_link', 'jira');
+        } else {
+          const pid = `page/${c.pageId}`;
+          const title = titles.get(c.pageId);
+          if (!nodes.has(pid) && title !== null && title !== undefined) nodes.set(pid, { id: pid, kind: 'page', key: c.pageId, title, hop: hop + 1 });
+          if (nodes.has(pid)) addEdge(idOf(issue), pid, 'documents', 'confluence');
         }
-        if (nodes.has(pid)) addEdge(idOf(issue), pid, 'documents', 'confluence');
+      }
+      for (const l of issue.links) if (!visited.has(l.otherId) && !wanted.includes(l.otherId)) wanted.push(l.otherId);
+    });
+    const room = Math.max(0, policy.nodeLimit - nodes.size);
+    if (wanted.length > room) truncated = true;
+    const fetched = await getIssues(apis, wanted.slice(0, room));
+    const next: Array<{ issue: IssueLite; hop: number }> = [];
+    for (const { issue, hop } of live) {
+      for (const l of issue.links) {
+        if (nodes.size >= policy.nodeLimit) { truncated = true; break; }
+        const oid = `issue/${l.otherId}`;
+        if (!visited.has(l.otherId)) {
+          visited.add(l.otherId);
+          const other = fetched.get(l.otherId);
+          if (other) {
+            const kind = kindOf(other);
+            nodes.set(oid, { id: oid, kind, key: other.key, title: other.summary, asil: asilOf(other.labels), owner: other.assignee, hop: hop + 1 });
+            compNodes(other, hop + 1);
+            next.push({ issue: other, hop: hop + 1 });
+          }
+        }
+        if (nodes.has(oid)) addEdge(idOf(issue), oid, l.type, 'jira');
       }
     }
-    for (const l of issue.links) {
-      if (nodes.size >= policy.nodeLimit) { truncated = true; break; }
-      const other = visited.has(l.otherId) ? null : await getIssue(apis, l.otherId);
-      if (!visited.has(l.otherId)) visited.add(l.otherId);
-      const oid = `issue/${l.otherId}`;
-      if (other) {
-        const kind = kindOf(other);
-        if (!nodes.has(oid)) nodes.set(oid, { id: oid, kind, key: other.key, title: other.summary, asil: asilOf(other.labels), owner: other.assignee, hop: hop + 1 });
-        compNodes(other, hop + 1);
-        queue.push({ issue: other, hop: hop + 1 });
-      }
-      if (nodes.has(oid)) addEdge(idOf(issue), oid, l.type, 'jira');
-    }
+    level = next;
   }
   return {
     changeId: idOf(start), changeKey: start.key, nodes: [...nodes.values()], edges,

@@ -45,18 +45,20 @@ export function httpFor(w: World, actor: 'app' | string): Http {
     let m: RegExpExecArray | null;
     const find = (ref: string) => w.issues.find(i => i.id === ref || i.key === ref);
     const visible = (i: FakeIssue) => !i.hiddenFrom?.includes(actor);
+    const full = (i: FakeIssue) =>
+({ id: i.id, key: i.key, fields: {
+        summary: i.summary, issuetype: { name: i.type }, labels: i.labels ?? [], components: (i.components ?? []).map(name => ({ name })),
+        assignee: i.assignee ? { accountId: i.assignee } : null, reporter: i.reporter ? { accountId: i.reporter } : null,
+        issuelinks: (i.links ?? []).map(l => { const o = find(l.to)!; return { type: { name: l.type ?? 'Relates' }, outwardIssue: { id: o.id, key: o.key } }; })
+          .concat(w.issues.filter(o => o.links?.some(l => l.to === i.id)).map(o => ({ type: { name: o.links!.find(l => l.to === i.id)!.type ?? 'Relates' }, inwardIssue: { id: o.id, key: o.key } } as any))),
+    } });
     if (method === 'GET' && (m = /^\/rest\/api\/3\/issue\/([^/]+)\/remotelink$/.exec(p))) {
       const i = find(decodeURIComponent(m[1]!)); if (!i || !visible(i)) return json(404);
       return json(200, (i.remote ?? []).map(r => ({ object: r })));
     }
     if (method === 'GET' && (m = /^\/rest\/api\/3\/issue\/([^/]+)$/.exec(p))) {
       const i = find(decodeURIComponent(m[1]!)); if (!i || !visible(i)) return json(404);
-      return json(200, { id: i.id, key: i.key, fields: {
-        summary: i.summary, issuetype: { name: i.type }, labels: i.labels ?? [], components: (i.components ?? []).map(name => ({ name })),
-        assignee: i.assignee ? { accountId: i.assignee } : null, reporter: i.reporter ? { accountId: i.reporter } : null,
-        issuelinks: (i.links ?? []).map(l => { const o = find(l.to)!; return { type: { name: l.type ?? 'Relates' }, outwardIssue: { id: o.id, key: o.key } }; })
-          .concat(w.issues.filter(o => o.links?.some(l => l.to === i.id)).map(o => ({ type: { name: o.links!.find(l => l.to === i.id)!.type ?? 'Relates' }, inwardIssue: { id: o.id, key: o.key } } as any))),
-      } });
+      return json(200, full(i));
     }
     if (method === 'GET' && (m = /^\/wiki\/api\/v2\/pages\/(\d+)$/.exec(p))) {
       const pg = w.pages.find(x => x.id === m![1]); if (!pg || pg.hiddenFrom?.includes(actor) || (pg.hiddenFrom?.includes('*') && actor !== 'app')) return json(403);
@@ -71,6 +73,8 @@ export function httpFor(w: World, actor: 'app' | string): Http {
     if (method === 'GET' && (m = /^\/rest\/api\/3\/project\/([^/]+)$/.exec(p))) return m[1] === 'PF' ? json(200, { id: '10000', key: 'PF' }) : json(404);
     if (method === 'GET' && p === '/rest/api/3/search/jql') {
       const jql = decodeURIComponent(url.searchParams.get('jql') ?? '');
+      const ids = /^id in \(([^)]*)\)/.exec(jql)?.[1];
+      if (ids) return json(200, { issues: ids.split(',').map(x => find(x.trim())).filter((i): i is FakeIssue => !!i && visible(i)).map(full) });
       const wantsChanges = /pf-kind-change/.test(jql);
       const proj = /project = (\w+)/.exec(jql)?.[1];
       const rows = w.issues.filter(i => (wantsChanges ? (i.labels ?? []).includes('pf-kind-change') : true) && (!proj || i.key.startsWith(proj + '-')));

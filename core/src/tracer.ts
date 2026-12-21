@@ -5,7 +5,7 @@ import {
 import type { IndependenceContext, MembershipSource } from '@parc-ferme/engine';
 import type { KV, Principal, TwgPort, ReachNode, ReachResult } from './ports.js';
 import { Ledger } from './ledger.js';
-import { getPageTitle, reachFrom } from './reach.js';
+import { getPageTitle, reachFrom, type RemoteCache } from './reach.js';
 import { pool, nowIso } from './util.js';
 
 export class TraceError extends Error {
@@ -51,7 +51,11 @@ export async function traceChange(deps: TraceDeps, changeKey: string, policyOver
   const policy = policyOverride ?? (await ledger.getPolicy());
   const notes: string[] = [];
 
-  const appReach = await reachFrom(p.app, changeKey, policy);
+  // The signer's own Jira read starts at the same time as the app's, so the two never run back to back inside the 25 s limit.
+  // Remote links of an item are the same for both readers once the reader can open the item, so they are fetched once.
+  const shared = { cache: new Map() as RemoteCache, apis: p.app };
+  const userReachP = reachFrom(p.user, changeKey, policy, shared).catch(() => null);
+  const appReach = await reachFrom(p.app, changeKey, policy, shared);
   if (!appReach) throw new TraceError('NOT_FOUND', `No work item ${changeKey}.`);
 
   // Signer view: Teamwork Graph as the signer when it answers, else Jira and Confluence as the signer.
@@ -65,7 +69,7 @@ export async function traceChange(deps: TraceDeps, changeKey: string, policyOver
       view = 'TWG';
       // Some sites return no issue-link rows yet. The person's own Jira view of the links is exactly what they can open, so it fills that gap, and the note says so.
       if (t.counts && (t.counts.linksOut ?? 0) + (t.counts.linksIn ?? 0) === 0) {
-        const own = await reachFrom(p.user, changeKey, policy);
+        const own = await userReachP;
         if (own) {
           const known = new Set(signerRaw.nodes.map(n => n.id));
           signerRaw = {
@@ -79,7 +83,7 @@ export async function traceChange(deps: TraceDeps, changeKey: string, policyOver
     } catch (e) { notes.push(`Teamwork Graph unavailable: ${(e as Error).message}`); }
   }
   if (!signerRaw) {
-    const u: ReachResult | null = await reachFrom(p.user, changeKey, policy);
+    const u: ReachResult | null = await userReachP;
     if (!u) throw new TraceError('FORBIDDEN', `You cannot open ${changeKey}.`);
     signerRaw = { nodes: u.nodes.map(n => toNode(n, 'SEEN', n.kind === 'page' ? 'confluence' : 'jira')), edges: u.edges };
   }

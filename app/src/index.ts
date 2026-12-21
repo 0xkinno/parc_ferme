@@ -167,9 +167,14 @@ export const opsHandler = async (req: { headers: Record<string, string[]>; body?
     // App-only view for checking the live data. The signer's own view is only available inside the panel.
     const p = principal({ accountId: 'app', cloudId: b.cloudId, siteUrl: b.siteUrl });
     try {
-      const t = await traceChange({ principal: { ...p, user: p.app }, kv, twg: null }, b.key);
+      const stats: Record<string, { n: number; ms: number; max: number }> = {};
+      const timed = (name: string, f: any) => async (...args: any[]) => { const t0 = Date.now(); try { return await f(...args); } finally { const d = Date.now() - t0; const x = (stats[name] ??= { n: 0, ms: 0, max: 0 }); x.n++; x.ms += d; x.max = Math.max(x.max, d); } };
+      const w = { jira: timed('jira', p.app.jira), confluence: timed('confluence', p.app.confluence) } as typeof p.app;
+      const t0 = Date.now();
+      const t = await traceChange({ principal: { ...p, app: w, user: w }, kv, twg: null }, b.key);
+      const wall = Date.now() - t0;
       const a = t.analysis;
-      return reply(200, { key: b.key, nodes: a.nodes.length, byKind: a.nodes.reduce((m: Record<string, number>, n) => ({ ...m, [n.kind]: (m[n.kind] ?? 0) + 1 }), {}), items: a.items.length, asilMax: a.asilMax, independence: a.independenceRequired, eligible: a.eligibleSigners.length, coverage: a.coverage, view: a.view, notes: t.notes, truncated: t.truncated, ms: 0 });
+      return reply(200, { key: b.key, nodes: a.nodes.length, byKind: a.nodes.reduce((m: Record<string, number>, n) => ({ ...m, [n.kind]: (m[n.kind] ?? 0) + 1 }), {}), items: a.items.length, asilMax: a.asilMax, independence: a.independenceRequired, eligible: a.eligibleSigners.length, coverage: a.coverage, view: a.view, notes: t.notes, truncated: t.truncated, ms: wall, calls: stats });
     } catch (e) { return reply(200, fail(e)); }
   }
   if (b.action === 'diag') return reply(200, (await kv.get('diag:lastTrace')) ?? null);

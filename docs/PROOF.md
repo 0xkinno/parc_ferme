@@ -77,3 +77,17 @@ Appended 21 Dec 2026, after the first run. The pre-registered definitions above 
 ### Deviation: commit hashes changed once, before the first push
 
 The local history was rewritten once, before anything was pushed, to set the author address to the project owner's GitHub noreply address. File contents, order and timestamps are unchanged. The pre-registration commit therefore has a new hash, `28ec755ac197b88adc4cb0e9e35e23d9f236ec52`, and the measurement code reads that one. Nothing in the measurement logic or the component map changed.
+
+## Pre-registered: NHTSA 2025 software recalls (written 2026-12-21, before the script was run)
+
+Source: NHTSA recall flat file `FLAT_RCL_POST_2010.txt`, vehicle recalls (type V) with campaign numbers starting `25V`. One campaign is counted once however many models it lists. Script: `measure/nhtsa.mjs`. Output: `measure/out/nhtsa.json`, with every matching campaign number so anyone can check them.
+
+Three counts, fixed here before any of them was seen. Patterns are case-insensitive.
+
+| Count | Field | Pattern |
+|---|---|---|
+| Recalls that name software in the defect | defect description | `software` or `firmware` |
+| Recalls whose remedy is delivered over the air | corrective action | `over[- ]the[- ]air` or the word `OTA` |
+| Recalls whose defect says an earlier software change caused it | defect description | `(previous\|prior\|earlier\|recent\|latest)\w*\s+(software\|firmware)\s+(update\|release\|version)`, or `(software\|firmware) (update\|release)` within 80 characters before `(caused\|resulted\|introduced\|led to)` |
+
+The third count is the one Parc Fermé is about. If the pattern matches nothing useful, the number is reported as it is. The patterns are not changed after the run.

@@ -1,0 +1,334 @@
+{
+  "change": "PFD-111",
+  "site": "dev",
+  "at": "2026-12-21T23:14:38.935Z",
+  "faultRuns": 20,
+  "cleanRuns": 20,
+  "hiddenInjected": 38,
+  "hiddenCaught": 38,
+  "signingRefusedOnFaults": 20,
+  "falseAlarms": 0,
+  "exactRuns": 40,
+  "rows": [
+    {
+      "run": 1,
+      "kind": "fault",
+      "injected": 2,
+      "hidden": 2,
+      "signingRefused": true,
+      "exact": true
+    },
+    {
+      "run": 2,
+      "kind": "fault",
+      "injected": 2,
+      "hidden": 2,
+      "signingRefused": true,
+      "exact": true
+    },
+    {
+      "run": 3,
+      "kind": "fault",
+      "injected": 3,
+      "hidden": 3,
+      "signingRefused": true,
+      "exact": true
+    },
+    {
+      "run": 4,
+      "kind": "fault",
+      "injected": 1,
+      "hidden": 1,
+      "signingRefused": true,
+      "exact": true
+    },
+    {
+      "run": 5,
+      "kind": "fault",
+      "injected": 1,
+      "hidden": 1,
+      "signingRefused": true,
+      "exact": true
+    },
+    {
+      "run": 6,
+      "kind": "fault",
+      "injected": 3,
+      "hidden": 3,
+      "signingRefused": true,
+      "exact": true
+    },
+    {
+      "run": 7,
+      "kind": "fault",
+      "injected": 1,
+      "hidden": 1,
+      "signingRefused": true,
+      "exact": true
+    },
+    {
+      "run": 8,
+      "kind": "fault",
+      "injected": 3,
+      "hidden": 3,
+      "signingRefused": true,
+      "exact": true
+    },
+    {
+      "run": 9,
+      "kind": "fault",
+      "injected": 1,
+      "hidden": 1,
+      "signingRefused": true,
+      "exact": true
+    },
+    {
+      "run": 10,
+      "kind": "fault",
+      "injected": 1,
+      "hidden": 1,
+      "signingRefused": true,
+      "exact": true
+    },
+    {
+      "run": 11,
+      "kind": "fault",
+      "injected": 1,
+      "hidden": 1,
+      "signingRefused": true,
+      "exact": true
+    },
+    {
+      "run": 12,
+      "kind": "fault",
+      "injected": 3,
+      "hidden": 3,
+      "signingRefused": true,
+      "exact": true
+    },
+    {
+      "run": 13,
+      "kind": "fault",
+      "injected": 2,
+      "hidden": 2,
+      "signingRefused": true,
+      "exact": true
+    },
+    {
+      "run": 14,
+      "kind": "fault",
+      "injected": 1,
+      "hidden": 1,
+      "signingRefused": true,
+      "exact": true
+    },
+    {
+      "run": 15,
+      "kind": "fault",
+      "injected": 3,
+      "hidden": 3,
+      "signingRefused": true,
+      "exact": true
+    },
+    {
+      "run": 16,
+      "kind": "fault",
+      "injected": 1,
+      "hidden": 1,
+      "signingRefused": true,
+      "exact": true
+    },
+    {
+      "run": 17,
+      "kind": "fault",
+      "injected": 3,
+      "hidden": 3,
+      "signingRefused": true,
+      "exact": true
+    },
+    {
+      "run": 18,
+      "kind": "fault",
+      "injected": 3,
+      "hidden": 3,
+      "signingRefused": true,
+      "exact": true
+    },
+    {
+      "run": 19,
+      "kind": "fault",
+      "injected": 2,
+      "hidden": 2,
+      "signingRefused": true,
+      "exact": true
+    },
+    {
+      "run": 20,
+      "kind": "fault",
+      "injected": 1,
+      "hidden": 1,
+      "signingRefused": true,
+      "exact": true
+    },
+    {
+      "run": 1,
+      "kind": "clean",
+      "injected": 0,
+      "hidden": 0,
+      "signingRefused": false,
+      "exact": true
+    },
+    {
+      "run": 2,
+      "kind": "clean",
+      "injected": 0,
+      "hidden": 0,
+      "signingRefused": false,
+      "exact": true
+    },
+    {
+      "run": 3,
+      "kind": "clean",
+      "injected": 0,
+      "hidden": 0,
+      "signingRefused": false,
+      "exact": true
+    },
+    {
+      "run": 4,
+      "kind": "clean",
+      "injected": 0,
+      "hidden": 0,
+      "signingRefused": false,
+      "exact": true
+    },
+    {
+      "run": 5,
+      "kind": "clean",
+      "injected": 0,
+      "hidden": 0,
+      "signingRefused": false,
+      "exact": true
+    },
+    {
+      "run": 6,
+      "kind": "clean",
+      "injected": 0,
+      "hidden": 0,
+      "signingRefused": false,
+      "exact": true
+    },
+    {
+      "run": 7,
+      "kind": "clean",
+      "injected": 0,
+      "hidden": 0,
+      "signingRefused": false,
+      "exact": true
+    },
+    {
+      "run": 8,
+      "kind": "clean",
+      "injected": 0,
+      "hidden": 0,
+      "signingRefused": false,
+      "exact": true
+    },
+    {
+      "run": 9,
+      "kind": "clean",
+      "injected": 0,
+      "hidden": 0,
+      "signingRefused": false,
+      "exact": true
+    },
+    {
+      "run": 10,
+      "kind": "clean",
+      "injected": 0,
+      "hidden": 0,
+      "signingRefused": false,
+      "exact": true
+    },
+    {
+      "run": 11,
+      "kind": "clean",
+      "injected": 0,
+      "hidden": 0,
+      "signingRefused": false,
+      "exact": true
+    },
+    {
+      "run": 12,
+      "kind": "clean",
+      "injected": 0,
+      "hidden": 0,
+      "signingRefused": false,
+      "exact": true
+    },
+    {
+      "run": 13,
+      "kind": "clean",
+      "injected": 0,
+      "hidden": 0,
+      "signingRefused": false,
+      "exact": true
+    },
+    {
+      "run": 14,
+      "kind": "clean",
+      "injected": 0,
+      "hidden": 0,
+      "signingRefused": false,
+      "exact": true
+    },
+    {
+      "run": 15,
+      "kind": "clean",
+      "injected": 0,
+      "hidden": 0,
+      "signingRefused": false,
+      "exact": true
+    },
+    {
+      "run": 16,
+      "kind": "clean",
+      "injected": 0,
+      "hidden": 0,
+      "signingRefused": false,
+      "exact": true
+    },
+    {
+      "run": 17,
+      "kind": "clean",
+      "injected": 0,
+      "hidden": 0,
+      "signingRefused": false,
+      "exact": true
+    },
+    {
+      "run": 18,
+      "kind": "clean",
+      "injected": 0,
+      "hidden": 0,
+      "signingRefused": false,
+      "exact": true
+    },
+    {
+      "run": 19,
+      "kind": "clean",
+      "injected": 0,
+      "hidden": 0,
+      "signingRefused": false,
+      "exact": true
+    },
+    {
+      "run": 20,
+      "kind": "clean",
+      "injected": 0,
+      "hidden": 0,
+      "signingRefused": false,
+      "exact": true
+    }
+  ]
+}

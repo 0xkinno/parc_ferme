@@ -2,21 +2,21 @@
   "generatedBy": "node scripts/make-facts.mjs",
   "tests": {
     "engine": {
-      "passed": 110,
-      "failed": 0,
-      "files": 6
-    },
-    "app": {
-      "passed": 69,
+      "passed": 117,
       "failed": 0,
       "files": 7
+    },
+    "app": {
+      "passed": 81,
+      "failed": 0,
+      "files": 8
     },
     "web": {
       "passed": 8,
       "failed": 0,
       "files": 2
     },
-    "total": 187
+    "total": 206
   },
   "opendbc": {
     "commitsInRange": 1592,
@@ -28,10 +28,27 @@
     "filesPerCommitPathFilter": 21.85,
     "commitPrecisionTracePct": 14.37,
     "commitPrecisionPathFilterPct": 46.36,
-    "onlyTraceFinds": 25
+    "onlyTraceFinds": 25,
+    "filePrecisionTracePct": 14.81,
+    "filePrecisionPathFilterPct": 7.25
+  },
+  "faults": {
+    "faultRuns": 20,
+    "cleanRuns": 20,
+    "hiddenInjected": 38,
+    "hiddenCaught": 38,
+    "signingRefusedOnFaults": 20,
+    "falseAlarms": 0,
+    "at": "2026-12-21"
+  },
+  "nhtsa": {
+    "vehicleRecalls2025": 891,
+    "softwareInDefect": 75,
+    "overTheAirRemedy": 38,
+    "earlierUpdateCausedIt": 0
   },
   "forge": {
-    "rovoActions": 8,
+    "rovoActions": 9,
     "modulesDeclared": 13
   }
 }

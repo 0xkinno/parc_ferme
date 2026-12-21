@@ -8,6 +8,8 @@ const run = (w) => {
   const j = JSON.parse(out.slice(out.indexOf('{')));
   return { passed: j.numPassedTests, failed: j.numFailedTests, files: j.numTotalTestSuites ? j.testResults.length : 0 };
 };
+const fl = JSON.parse(readFileSync('measure/out/faults.json', 'utf8'));
+const nh = JSON.parse(readFileSync('measure/out/nhtsa.json', 'utf8'));
 const manifest = readFileSync('app/manifest.yml', 'utf8');
 const count = (re) => (manifest.match(re) ?? []).length;
 const facts = {
@@ -24,7 +26,11 @@ const facts = {
     commitPrecisionTracePct: op.primary.commitLevel.trace.precisionPct,
     commitPrecisionPathFilterPct: op.primary.commitLevel.pathFilter.precisionPct,
     onlyTraceFinds: op.primary.onlyTraceFindsCount,
+    filePrecisionTracePct: op.primary.testLevel.trace.filePrecisionPct,
+    filePrecisionPathFilterPct: op.primary.testLevel.pathFilter.filePrecisionPct,
   },
+  faults: { faultRuns: fl.faultRuns, cleanRuns: fl.cleanRuns, hiddenInjected: fl.hiddenInjected, hiddenCaught: fl.hiddenCaught, signingRefusedOnFaults: fl.signingRefusedOnFaults, falseAlarms: fl.falseAlarms, at: fl.at.slice(0, 10) },
+  nhtsa: { vehicleRecalls2025: nh.vehicleRecalls2025, softwareInDefect: nh.softwareInDefect.count, overTheAirRemedy: nh.overTheAirRemedy.count, earlierUpdateCausedIt: nh.earlierSoftwareChangeCausedIt.count },
   forge: { rovoActions: count(/^\s+- key: pf-[a-z]+\n\s+name:/gm), modulesDeclared: count(/^  [a-z]+:[a-z]*:?\s*$/gm) },
 };
 writeFileSync('docs/FACTS.json', JSON.stringify(facts, null, 2) + '\n');

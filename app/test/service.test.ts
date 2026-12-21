@@ -12,6 +12,17 @@ const setup = (who = 'bob', opts?: Parameters<typeof twgFrom>[2]) => {
 const decideAll = (a: { items: Array<{ nodeId: string; impact: any; reason: string }> }) =>
   Object.fromEntries(a.items.map(i => [i.nodeId, { impact: i.impact, reason: i.reason }]));
 
+describe('graph returns no issue links', () => {
+  it('fills linked items from the signer\'s own Jira view and still hides what they cannot open', async () => {
+    const { deps } = setup('bob', { noIssueLinks: true });
+    const t = await traceChange(deps(), 'SAF-1');
+    expect(t.analysis.coverage.scopeGaps).toEqual([]);
+    expect(t.analysis.nodes.filter(n => n.kind === 'requirement').length).toBe(2);
+    expect(t.analysis.coverage.hiddenByKind).toMatchObject({ page: 1 });
+    expect(t.notes.join(' ')).toContain('read from Jira as you');
+  });
+});
+
 describe('trace as the signer', () => {
   it('marks the restricted page HIDDEN FROM YOU and never leaks its title', async () => {
     const { deps } = setup('bob');

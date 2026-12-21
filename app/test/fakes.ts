@@ -111,7 +111,7 @@ export function memoryKv(): KV & { dump(): Record<string, unknown> } {
   };
 }
 
-export const twgFrom = (w: World, accountId: string, opts: { omit?: (id: string) => boolean; teams?: Record<string, string[]> | null; fail?: boolean } = {}): TwgPort => ({
+export const twgFrom = (w: World, accountId: string, opts: { omit?: (id: string) => boolean; teams?: Record<string, string[]> | null; fail?: boolean; noIssueLinks?: boolean } = {}): TwgPort => ({
   async trace(): Promise<TwgView> {
     if (opts.fail) throw new Error('graph unavailable');
     const user = httpFor(w, accountId);
@@ -132,6 +132,10 @@ export const twgFrom = (w: World, accountId: string, opts: { omit?: (id: string)
     }
     nodes.push({ id: 'code/github.com/commaai/opendbc/commit/abc123', kind: 'code', key: 'Commit abc', title: 'Commit abc', via: 'twg', visibility: 'SEEN', hop: 0 });
     edges.push({ from: 'issue/1', to: 'code/github.com/commaai/opendbc/commit/abc123', rel: 'remote_link', via: 'twg' });
+    if (opts.noIssueLinks) {
+      const keep = new Set(['issue/1']);
+      return { nodes: nodes.filter(n => !n.id.startsWith('issue/') || keep.has(n.id)), edges: edges.filter(e => !e.to.startsWith('issue/')), counts: { linksOut: 0, linksIn: 0, remoteLinks: 3 } };
+    }
     return { nodes: nodes.filter(n => !opts.omit?.(n.id)), edges };
   },
   async teams(accounts) { return opts.teams === undefined ? Object.fromEntries(accounts.map(a => [a, [`team-${a}`]])) : opts.teams; },

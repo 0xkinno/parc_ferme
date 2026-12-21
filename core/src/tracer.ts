@@ -63,6 +63,18 @@ export async function traceChange(deps: TraceDeps, changeKey: string, policyOver
       const change = appReach.nodes.find(n => n.id === appReach.changeId)!;
       signerRaw = { nodes: [toNode(change, 'SEEN', 'jira'), ...t.nodes.filter(n => n.id !== appReach.changeId)], edges: t.edges };
       view = 'TWG';
+      // Some sites return no issue-link rows yet. The person's own Jira view of the links is exactly what they can open, so it fills that gap, and the note says so.
+      if (t.counts && (t.counts.linksOut ?? 0) + (t.counts.linksIn ?? 0) === 0) {
+        const own = await reachFrom(p.user, changeKey, policy);
+        if (own) {
+          const known = new Set(signerRaw.nodes.map(n => n.id));
+          signerRaw = {
+            nodes: [...signerRaw.nodes, ...own.nodes.filter(n => !known.has(n.id) && n.kind !== 'component').map(n => toNode(n, 'SEEN', n.kind === 'page' ? 'confluence' : 'jira'))],
+            edges: [...signerRaw.edges, ...own.edges],
+          };
+          notes.push('Teamwork Graph returned no linked work items, so linked items were read from Jira as you.');
+        }
+      }
       if (t.counts) notes.push(`Teamwork Graph rows: ${Object.entries(t.counts).map(([k, v]) => `${k} ${v}`).join(', ')}.`);
     } catch (e) { notes.push(`Teamwork Graph unavailable: ${(e as Error).message}`); }
   }

@@ -1,0 +1,6 @@
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": { "jsx": "react-jsx", "types": ["node"], "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "paths": { "@parc-ferme/engine": ["../engine/src/index.ts"], "@parc-ferme/core": ["../core/src/index.ts"] } },
+  "include": ["src", "api", "lib", "test", "vite.config.ts"]
+}

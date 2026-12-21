@@ -10,11 +10,17 @@ const product = (as: 'user' | 'app', which: 'jira' | 'confluence'): Req => {
 
 export function httpFor(as: 'user' | 'app', which: 'jira' | 'confluence'): Http {
   return async (path, init = {}) => {
-    const res = await product(as, which)(assumeTrustedRoute(path), {
+    const send = () => product(as, which)(assumeTrustedRoute(path), {
       method: init.method ?? 'GET',
       headers: { Accept: 'application/json', ...(init.body ? { 'Content-Type': 'application/json' } : {}) },
       ...(init.body !== undefined ? { body: JSON.stringify(init.body) } : {}),
     });
+    // Jira rate-limits bulk writes with 429. Wait and try again, a few times, then report what it said.
+    let res = await send();
+    for (let attempt = 1; res.status === 429 && attempt <= 5; attempt++) {
+      await new Promise(r => setTimeout(r, 1000 * attempt * attempt));
+      res = await send();
+    }
     const text = res.status === 204 ? '' : await res.text();
     let body: any = undefined;
     try { body = text ? JSON.parse(text) : undefined; } catch { body = text; }

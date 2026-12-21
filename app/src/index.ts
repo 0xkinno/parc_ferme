@@ -77,16 +77,14 @@ resolver.define('demo.load', async ({ payload, context }: any) => {
     return { queued: true };
   } catch (e) { return fail(e); }
 });
-const demoResolver = new Resolver();
-demoResolver.define('demo-event', async ({ payload: event }: any) => {
+export const demoHandler = async (event: any) => {
   const payload = event?.body ?? event;
-  const p = principal({ accountId: payload.accountId, cloudId: payload.cloudId, siteUrl: payload.siteUrl });
+  const p = principal({ accountId: payload.accountId ?? 'app', cloudId: payload.cloudId, siteUrl: payload.siteUrl });
   // No user session exists on the queue, so the loader works as the app. It only ever used the app apis.
   const asApp = { ...p, user: p.app };
   try { await new DemoLoader(asApp, kv).load(payload.project); }
   catch (e) { await kv.set('demo:progress', { step: 'Failed', done: 0, total: 9, startedAt: new Date().toISOString(), finishedAt: new Date().toISOString(), notes: [(e as Error).message], ok: false }); }
-});
-export const demoHandler = demoResolver.getDefinitions();
+};
 resolver.define('demo.progress', async () => (await kv.get('demo:progress')) ?? null);
 resolver.define('demo.reset', async ({ context }: any) => { try { return await new DemoLoader(principal(context), kv).reset(); } catch (e) { return fail(e); } });
 
@@ -148,3 +146,23 @@ export const actFindFn = act((d, p) => actFind(d, String(p.query ?? '')));
 export const actExplainFn = act((d, p) => actExplain(d, String(p.key)));
 export const actSignersFn = act((d, p) => actSigners(d, String(p.key)));
 export const actReleaseFn = act((d, p) => actRelease(d, p.version ? String(p.version) : undefined));
+
+/** Operator entry point: a keyed web trigger so setup and checks need no browser. It only queues or reads the same jobs the UI does. */
+export const opsHandler = async (req: { headers: Record<string, string[]>; body?: string }) => {
+  const reply = (statusCode: number, body: unknown) => ({ statusCode, headers: { 'Content-Type': ['application/json'] }, body: JSON.stringify(body) });
+  const want = process.env.PF_OPS_KEY;
+  if (!want || req.headers['x-pf-key']?.[0] !== want) return reply(401, { error: 'UNAUTHORIZED' });
+  let b: any = {}; try { b = req.body ? JSON.parse(req.body) : {}; } catch { return reply(400, { error: 'BAD_JSON' }); }
+  if (b.action === 'demo.load') {
+    await kv.set('demo:progress', { step: 'Queued', done: 0, total: 9, startedAt: new Date().toISOString(), notes: [] });
+    await new Queue({ key: 'demo-queue' }).push({ body: { project: b.project ?? 'PFD', accountId: 'app', cloudId: b.cloudId, siteUrl: b.siteUrl } });
+    return reply(200, { queued: true });
+  }
+  if (b.action === 'demo.reset') {
+    const p = principal({ accountId: 'app', cloudId: b.cloudId, siteUrl: b.siteUrl });
+    return reply(200, await new DemoLoader({ ...p, user: p.app }, kv).reset());
+  }
+  if (b.action === 'demo.progress') return reply(200, (await kv.get('demo:progress')) ?? null);
+  if (b.action === 'signed') return reply(200, { signed: (await kv.get('decisions')) ?? null });
+  return reply(400, { error: 'UNKNOWN_ACTION' });
+};

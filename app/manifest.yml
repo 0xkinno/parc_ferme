@@ -202,15 +202,18 @@ modules:
       remote: scrutineer-remote
       route:
         path: /api/installed
+  webtrigger:
+    - key: pf-ops
+      function: ops-fn
   consumer:
     - key: demo-consumer
       queue: demo-queue
-      resolver:
-        function: demo-fn
-        method: demo-event
+      function: demo-fn
   function:
     - key: resolver
       handler: index.resolver
+    - key: ops-fn
+      handler: index.opsHandler
     - key: demo-fn
       handler: index.demoHandler
       timeoutSeconds: 900
@@ -256,9 +259,14 @@ permissions:
     - write:jira-work
     - read:jira-user
     - manage:jira-configuration
+    - manage:jira-project
     - read:confluence-content.all
     - write:confluence-content
     - read:page:confluence
+    - write:page:confluence
+    - delete:page:confluence
+    - read:space:confluence
+    - read:user:confluence
     - storage:app
     - read:app-user-token
     - read:app-system-token

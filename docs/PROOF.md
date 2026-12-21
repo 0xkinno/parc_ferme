@@ -73,3 +73,7 @@ Appended 21 Dec 2026, after the first run. The pre-registered definitions above 
 - Post hoc, labelled as such: a third analysis (`postHocLegacyLayout` in `measure/out/opendbc.json`) maps
   the old paths onto the new names and changes nothing else. It is a sensitivity check on the map, not the
   headline. It was written after seeing the misses, so it carries less weight than the primary result.
+
+### Deviation: commit hashes changed once, before the first push
+
+The local history was rewritten once, before anything was pushed, to set the author address to the project owner's GitHub noreply address. File contents, order and timestamps are unchanged. The pre-registration commit therefore has a new hash, `28ec755ac197b88adc4cb0e9e35e23d9f236ec52`, and the measurement code reads that one. Nothing in the measurement logic or the component map changed.

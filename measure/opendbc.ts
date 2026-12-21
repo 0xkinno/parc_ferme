@@ -11,7 +11,7 @@ import type { TraceEdge, TraceNode } from '../engine/src/model';
 import { OPENDBC, PINNED_END, SINCE, type ComponentMap } from './map';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const PREREGISTERED_AT = process.env.PREREGISTERED_AT ?? '1adf0661d35e48ea671d290f75cd8490e521e3d5';
+const PREREGISTERED_AT = process.env.PREREGISTERED_AT ?? '28ec755ac197b88adc4cb0e9e35e23d9f236ec52';
 const map: ComponentMap = JSON.parse(readFileSync(join(here, 'component-map.json'), 'utf8'));
 const TESTS_DIR = 'opendbc/safety/tests/';
 const SAFETY_DIR = 'opendbc/safety/';

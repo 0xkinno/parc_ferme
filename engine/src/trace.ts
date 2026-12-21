@@ -1,5 +1,5 @@
-import type { NodeKind, Policy, TraceEdge, TraceNode } from './model';
-import { DEFAULT_POLICY } from './model';
+import type { NodeKind, Policy, TraceEdge, TraceNode } from './model.js';
+import { DEFAULT_POLICY } from './model.js';
 
 const KIND_ORDER: NodeKind[] = ['change', 'requirement', 'verification', 'code', 'component', 'page', 'decision', 'person', 'team'];
 const rank = (k: NodeKind) => KIND_ORDER.indexOf(k);

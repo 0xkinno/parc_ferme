@@ -1,6 +1,6 @@
 import { graph } from '@forge/teamwork-graph';
 import type { Analysis, Signature } from '@parc-ferme/engine';
-import type { KV } from '../ports';
+import type { KV } from '@parc-ferme/core';
 import type { Publisher } from '../service/sign';
 
 export const CONNECTION_KEY = 'graph:connection';

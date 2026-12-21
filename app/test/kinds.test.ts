@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { asilOf, kindOf, componentsOf, parseIssue, classifyRemoteLink } from '../src/service/kinds';
+import { asilOf, kindOf, componentsOf, parseIssue, classifyRemoteLink } from '@parc-ferme/core';
 
 describe('kinds', () => {
   it('reads ASIL from labels in several spellings', () => {

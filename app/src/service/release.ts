@@ -1,7 +1,5 @@
 import { releaseEffect, verifyBundle, type Analysis, type Signature, type ReleaseChange } from '@parc-ferme/engine';
-import type { KV, Principal } from '../ports';
-import { Ledger } from './ledger';
-import { componentsOf } from './kinds';
+import { type KV, type Principal, Ledger, componentsOf } from '@parc-ferme/core';
 
 export interface ReleaseRow { key: string; summary: string; state: 'SIGNED' | 'UNSIGNED' | 'STALE'; components: string[]; version: string; signedBy?: string; signedAt?: string }
 export interface ReleaseView { versions: Array<{ name: string; changes: ReleaseRow[]; effect: ReturnType<typeof releaseEffect>; unsigned: number }>; total: number }

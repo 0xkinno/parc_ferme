@@ -1,4 +1,4 @@
-import type { Policy, TraceNode } from './model';
+import type { Policy, TraceNode } from './model.js';
 
 export function tagsFor(node: Pick<TraceNode, 'key' | 'title'>, policy: Policy): string[] {
   const out = new Set<string>();

@@ -1,7 +1,5 @@
 import { coverageSentence, hiddenSentence, checkSigner, INELIGIBLE, kindWord } from '@parc-ferme/engine';
-import type { KV, Principal, TwgPort } from '../ports';
-import { Ledger } from './ledger';
-import { traceChange, currentReachHash } from './tracer';
+import { type KV, type Principal, type TwgPort, Ledger, traceChange, currentReachHash } from '@parc-ferme/core';
 import { listChanges, releaseView } from './release';
 
 export interface ActionDeps { principal: Principal; kv: KV; twg: TwgPort | null }

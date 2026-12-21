@@ -1,6 +1,6 @@
 import api, { assumeTrustedRoute } from '@forge/api';
 import { kvs } from '@forge/kvs';
-import type { Http, KV, Principal } from '../ports';
+import type { Http, KV, Principal } from '@parc-ferme/core';
 
 type Req = (route: any, init?: any) => Promise<{ status: number; text(): Promise<string> }>;
 const product = (as: 'user' | 'app', which: 'jira' | 'confluence'): Req => {

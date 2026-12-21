@@ -1,5 +1,5 @@
-import type { Asil, Independence, Policy } from './model';
-import { DEFAULT_POLICY, INDEPENDENCE_ORDER } from './model';
+import type { Asil, Independence, Policy } from './model.js';
+import { DEFAULT_POLICY, INDEPENDENCE_ORDER } from './model.js';
 
 export const requiredIndependence = (asilMax: Asil, policy: Policy = DEFAULT_POLICY): Independence => policy.asilToIndependence[asilMax];
 const atLeast = (level: Independence, min: Independence) => INDEPENDENCE_ORDER.indexOf(level) >= INDEPENDENCE_ORDER.indexOf(min);

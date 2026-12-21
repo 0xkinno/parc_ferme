@@ -1,1 +1,1 @@
-{ "extends": "../tsconfig.base.json", "compilerOptions": { "types": ["node"], "paths": { "@parc-ferme/engine": ["../engine/src/index.ts"] } }, "include": ["src", "test"] }
+{ "extends": "../tsconfig.base.json", "compilerOptions": { "types": ["node"], "paths": { "@parc-ferme/engine": ["../engine/src/index.ts"], "@parc-ferme/core": ["../core/src/index.ts"] } }, "include": ["src", "test"] }

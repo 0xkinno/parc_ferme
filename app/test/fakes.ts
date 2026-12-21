@@ -1,4 +1,4 @@
-import type { Apis, Http, KV, Principal, TwgPort, TwgView } from '../src/ports';
+import type { Apis, Http, KV, Principal, TwgPort, TwgView } from '@parc-ferme/core';
 
 export interface FakeIssue {
   id: string; key: string; summary: string; type: string; labels?: string[]; components?: string[];

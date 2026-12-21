@@ -3,10 +3,10 @@ import {
   type Analysis, type NodeKind, type Policy, type TraceEdge, type TraceNode,
 } from '@parc-ferme/engine';
 import type { IndependenceContext, MembershipSource } from '@parc-ferme/engine';
-import type { KV, Principal, TwgPort, ReachNode, ReachResult } from '../ports';
-import { Ledger } from './ledger';
-import { getPageTitle, reachFrom } from './reach';
-import { pool, nowIso } from './util';
+import type { KV, Principal, TwgPort, ReachNode, ReachResult } from './ports.js';
+import { Ledger } from './ledger.js';
+import { getPageTitle, reachFrom } from './reach.js';
+import { pool, nowIso } from './util.js';
 
 export class TraceError extends Error {
   constructor(public code: 'NOT_FOUND' | 'FORBIDDEN', message: string) { super(message); }

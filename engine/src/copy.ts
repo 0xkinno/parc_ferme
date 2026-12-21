@@ -1,6 +1,6 @@
-import type { Coverage, NodeKind } from './model';
-import type { Reason } from './independence';
-import type { RefusalReason } from './signature';
+import type { Coverage, NodeKind } from './model.js';
+import type { Reason } from './independence.js';
+import type { RefusalReason } from './signature.js';
 
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 const KIND_WORD: Record<NodeKind, [string, string]> = {

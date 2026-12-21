@@ -1,4 +1,4 @@
-import type { Coverage, NodeKind, TraceEdge, TraceNode } from './model';
+import type { Coverage, NodeKind, TraceEdge, TraceNode } from './model.js';
 
 /** Plain reconciliation, the sketch from the build plan. Ids only. */
 export function reconcile(

@@ -1,5 +1,5 @@
-import type { Analysis, AnalysisItem, Asil, ImpactState, Policy, TraceEdge, TraceNode } from './model';
-import { ASIL_ORDER, DEFAULT_POLICY } from './model';
+import type { Analysis, AnalysisItem, Asil, ImpactState, Policy, TraceEdge, TraceNode } from './model.js';
+import { ASIL_ORDER, DEFAULT_POLICY } from './model.js';
 
 export const maxAsil = (a: Asil[]): Asil => a.reduce<Asil>((m, x) => (ASIL_ORDER.indexOf(x) > ASIL_ORDER.indexOf(m) ? x : m), 'QM');
 

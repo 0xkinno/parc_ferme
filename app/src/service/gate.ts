@@ -1,7 +1,5 @@
 import { GATE } from '@parc-ferme/engine';
-import type { KV, Principal } from '../ports';
-import { Ledger } from './ledger';
-import { currentReachHash } from './tracer';
+import { type KV, type Principal, Ledger, reachFrom, currentReachHash } from '@parc-ferme/core';
 import { mirror } from './sign';
 
 /** Decided from Forge storage and a fresh REST reach as the app, never from the issue property. */
@@ -22,7 +20,6 @@ export async function recheckAfterChange(p: Principal, kv: KV, eventKeys: string
   const ledger = new Ledger(kv);
   const signed = await ledger.signedKeys();
   const targets = new Set<string>(eventKeys.filter(k => signed.includes(k)));
-  const { reachFrom } = await import('./reach');
   const policy = await ledger.getPolicy();
   for (const k of eventKeys) {
     const r = await reachFrom(p.app, k, policy);

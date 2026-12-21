@@ -1,7 +1,7 @@
 import type { TraceEdge, Policy } from '@parc-ferme/engine';
 import { DEFAULT_POLICY } from '@parc-ferme/engine';
-import type { Apis, ReachNode, ReachResult } from '../ports';
-import { asilOf, classifyRemoteLink, componentsOf, kindOf, parseIssue, type IssueLite } from './kinds';
+import type { Apis, ReachNode, ReachResult } from './ports.js';
+import { asilOf, classifyRemoteLink, componentsOf, kindOf, parseIssue, type IssueLite } from './kinds.js';
 
 const FIELDS = 'summary,issuetype,labels,components,assignee,reporter,issuelinks';
 

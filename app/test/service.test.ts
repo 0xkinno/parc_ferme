@@ -1,8 +1,7 @@
 import { describe, it, expect } from 'vitest';
-import { traceChange, TraceError, currentReachHash } from '../src/service/tracer';
+import { traceChange, TraceError, currentReachHash, Ledger } from '@parc-ferme/core';
 import { signChange } from '../src/service/sign';
 import { validateGate, recheckAfterChange } from '../src/service/gate';
-import { Ledger } from '../src/service/ledger';
 import { world, principal, memoryKv, twgFrom } from './fakes';
 import { GATE } from '@parc-ferme/engine';
 

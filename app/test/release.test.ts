@@ -1,10 +1,9 @@
 import { describe, it, expect } from 'vitest';
 import { releaseView, evidenceBundle, listChanges } from '../src/service/release';
 import { actTrace, actFind, actExplain, actSigners, actRelease } from '../src/service/actions';
-import { traceChange } from '../src/service/tracer';
+import { traceChange, Ledger } from '@parc-ferme/core';
 import { signChange } from '../src/service/sign';
 import { recheckAfterChange } from '../src/service/gate';
-import { Ledger } from '../src/service/ledger';
 import { world, principal, memoryKv, twgFrom } from './fakes';
 import { DEFAULT_POLICY, verifyBundle } from '@parc-ferme/engine';
 

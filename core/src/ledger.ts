@@ -1,6 +1,6 @@
 import type { AnalysisItem, Asil, Policy, Signature } from '@parc-ferme/engine';
 import { DEFAULT_POLICY } from '@parc-ferme/engine';
-import type { KV, StoredAnalysis } from '../ports';
+import type { KV, StoredAnalysis } from './ports.js';
 
 export interface DecisionRecord { changeKey: string; components: string[]; asil: Asil; signedBy: string; signedAt: string; snapshotHash: string; summary: string }
 export interface ItemDecision { impact: AnalysisItem['impact']; reason: string; decidedBy?: string }

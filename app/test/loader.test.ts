@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { DemoLoader } from '../src/service/demo';
-import { Ledger } from '../src/service/ledger';
+import { Ledger } from '@parc-ferme/core';
 import { world, principal, memoryKv } from './fakes';
 import demo from '../src/demo/opendbc.json';
 

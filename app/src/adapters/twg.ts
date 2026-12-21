@@ -1,7 +1,6 @@
 import api from '@forge/api';
 import type { TraceEdge, TraceNode } from '@parc-ferme/engine';
-import type { Principal, TwgPort, TwgView } from '../ports';
-import { asilOf, classifyRemoteLink, kindOf, parseIssue } from '../service/kinds';
+import { type Principal, type TwgPort, type TwgView, asilOf, classifyRemoteLink, kindOf, parseIssue } from '@parc-ferme/core';
 import { QUERIES } from './queries';
 
 const op = (name: string) => `query ${name}($queryKey: String!, $params: CypherRequestParams, $first: Int, $after: String) {

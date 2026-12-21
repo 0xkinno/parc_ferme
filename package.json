@@ -9,13 +9,15 @@
   },
   "workspaces": [
     "engine",
+    "core",
     "app",
     "measure"
   ],
   "scripts": {
     "test": "npm run test -w engine && npm run test -w app",
-    "typecheck": "npm run typecheck -w engine && npm run typecheck -w app",
-    "check-copy": "node scripts/check-copy.mjs"
+    "typecheck": "npm run build && npm run typecheck -w engine && npm run typecheck -w core && npm run typecheck -w app",
+    "check-copy": "node scripts/check-copy.mjs",
+    "build": "npm run build -w engine && npm run build -w core"
   },
   "devDependencies": {
     "typescript": "^5.6.0",

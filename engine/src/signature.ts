@@ -1,8 +1,8 @@
-import { canonical, sha256 } from './canonical';
-import { everyItemDecided } from './impact';
-import type { Analysis, Coverage, Independence, Signature, TraceEdge, TraceNode } from './model';
-import { compareEdges } from './trace';
-import { checkSigner, type IndependenceContext } from './independence';
+import { canonical, sha256 } from './canonical.js';
+import { everyItemDecided } from './impact.js';
+import type { Analysis, Coverage, Independence, Signature, TraceEdge, TraceNode } from './model.js';
+import { compareEdges } from './trace.js';
+import { checkSigner, type IndependenceContext } from './independence.js';
 
 const cmp = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
 

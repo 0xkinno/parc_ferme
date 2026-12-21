@@ -1,4 +1,12 @@
 app:
+  rovo:
+    tag: pferme
+    description: Traces what a car software change reaches and holds it until an independent engineer signs.
+    keywords:
+      - ISO 26262
+      - safety
+      - change impact
+      - automotive
   id: ari:cloud:ecosystem::app/917c9727-4e5e-4668-81e5-e76a0d993952
   runtime:
     name: nodejs24.x
@@ -72,6 +80,22 @@ modules:
         syncFidelity: upsert
         supportsIncrementalSync: false
       datasource:
+        formConfiguration:
+          form:
+            - key: connectionDetails
+              type: header
+              title: Parc Fermé decisions
+              description: Signed impact analyses are written to Teamwork Graph as documents linked to their Jira work item. No outside credentials are needed.
+              properties:
+                - key: note
+                  label: Note for this connection
+                  type: string
+                  isRequired: false
+          validateConnection:
+            function: validateConnection
+          instructions:
+            - 1. Select Connect. Nothing outside Atlassian is contacted.
+            - 2. Sign an impact analysis in Jira. It then appears in Teamwork Graph.
         onConnectionChange:
           function: connection
   rovo:agent:
@@ -223,6 +247,8 @@ modules:
       handler: index.onGraphChange
     - key: connection
       handler: index.connection
+    - key: validateConnection
+      handler: index.validateConnection
     - key: actTrace
       handler: index.actTraceFn
     - key: actFind

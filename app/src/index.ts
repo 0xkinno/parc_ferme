@@ -134,6 +134,8 @@ export async function onGraphChange(event: any) {
 }
 
 export async function connection(req: any) { return onConnectionChange(kv, req); }
+/** No outside service is called, so a connection is always valid. */
+export async function validateConnection() { return { success: true }; }
 
 // Rovo and MCP actions. Read only. The caller is the person asking.
 const act = (fn: (d: ReturnType<typeof deps>, payload: any) => Promise<unknown>) => async (payload: any, ctx: any) => {

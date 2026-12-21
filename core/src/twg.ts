@@ -21,9 +21,11 @@ export function createTwg(p: Principal, cfg: TwgConfig): TwgPort {
   return {
     async trace(changeIssueId): Promise<TwgView> {
       const item = issueAri(p.cloudId, changeIssueId);
-      const [linked, remote] = await Promise.all([
-        run(QUERIES.links!.name, key('links'), { item }), run(QUERIES.remoteLinks!.name, key('remoteLinks'), { item }),
+      const [out, inn, remote] = await Promise.all([
+        run(QUERIES.links!.name, key('links'), { item }), run(QUERIES.linksIn!.name, key('linksIn'), { item }),
+        run(QUERIES.remoteLinks!.name, key('remoteLinks'), { item }),
       ]);
+      const linked = { rows: [...out.rows, ...inn.rows] };
       const nodes: TraceNode[] = []; const edges: TraceEdge[] = [];
       const from = `issue/${changeIssueId}`;
       for (const r of linked.rows) {
@@ -45,7 +47,7 @@ export function createTwg(p: Principal, cfg: TwgConfig): TwgPort {
           edges.push({ from, to: id, rel: 'remote_link', via: 'twg' });
         } else {
           // A remote link is visible with the work item. The page itself is only seen if the graph returns it to this person.
-          const pg = await run(QUERIES.page!.name, key('page'), { id: c.pageId });
+          const pg = await run(QUERIES.page!.name, key('page'), { id: `ari:cloud:confluence:${p.cloudId}:page/${c.pageId}` });
           const row = pg.rows[0]?.p; if (!row) continue;
           const id = `page/${c.pageId}`;
           nodes.push({ id, kind: 'page', key: c.pageId, title: row.title ?? '', via: 'twg', visibility: 'SEEN', hop: 1 });

@@ -1,4 +1,5 @@
 import Resolver from '@forge/resolver';
+import { Queue } from '@forge/events';
 import { GATE, DEFAULT_POLICY, REFUSAL, INELIGIBLE, coverageSentence, hiddenSentence, type Policy } from '@parc-ferme/engine';
 import { appPrincipal, kv, principal } from './adapters/forge';
 import { createTwg } from '@parc-ferme/core';
@@ -66,7 +67,26 @@ resolver.define('bundle', async ({ payload, context }: any) => { try { return aw
 resolver.define('policy.get', async () => new Ledger(kv).getPolicy());
 resolver.define('policy.set', async ({ payload }: any) => { await new Ledger(kv).setPolicy({ ...DEFAULT_POLICY, ...(payload.policy as Policy) }); return { ok: true }; });
 
-resolver.define('demo.load', async ({ payload, context }: any) => { try { return await new DemoLoader(principal(context), kv).load(payload.project); } catch (e) { return fail(e); } });
+// The load is long, so it runs on the event queue (up to 15 minutes) and the page polls demo.progress.
+resolver.define('demo.load', async ({ payload, context }: any) => {
+  try {
+    const running = await kv.get<{ finishedAt?: string; startedAt: string }>('demo:progress');
+    if (running && !running.finishedAt && Date.now() - Date.parse(running.startedAt) < 20 * 60_000) return { error: 'BUSY', message: 'A demo load is already running.' };
+    await kv.set('demo:progress', { step: 'Queued', done: 0, total: 9, startedAt: new Date().toISOString(), notes: [] });
+    await new Queue({ key: 'demo-queue' }).push({ body: { project: payload.project, accountId: context.accountId, cloudId: context.cloudId, siteUrl: context.siteUrl } });
+    return { queued: true };
+  } catch (e) { return fail(e); }
+});
+const demoResolver = new Resolver();
+demoResolver.define('demo-event', async ({ payload: event }: any) => {
+  const payload = event?.body ?? event;
+  const p = principal({ accountId: payload.accountId, cloudId: payload.cloudId, siteUrl: payload.siteUrl });
+  // No user session exists on the queue, so the loader works as the app. It only ever used the app apis.
+  const asApp = { ...p, user: p.app };
+  try { await new DemoLoader(asApp, kv).load(payload.project); }
+  catch (e) { await kv.set('demo:progress', { step: 'Failed', done: 0, total: 9, startedAt: new Date().toISOString(), finishedAt: new Date().toISOString(), notes: [(e as Error).message], ok: false }); }
+});
+export const demoHandler = demoResolver.getDefinitions();
 resolver.define('demo.progress', async () => (await kv.get('demo:progress')) ?? null);
 resolver.define('demo.reset', async ({ context }: any) => { try { return await new DemoLoader(principal(context), kv).reset(); } catch (e) { return fail(e); } });
 

@@ -2,6 +2,7 @@ import { StrictMode, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import '../shared/styles.css';
 import { call, isFailure } from '../shared/api';
+import { Settings } from '../shared/Settings';
 
 interface Row { key: string; summary: string; state: 'SIGNED' | 'UNSIGNED' | 'STALE'; components: string[]; signedBy?: string; signedAt?: string }
 interface Version { name: string; unsigned: number; changes: Row[]; effect: unknown }
@@ -29,6 +30,8 @@ function App() {
           </tbody></table>
           <p><button disabled={busy === ver.name} onClick={() => bundle(ver.name)}>{busy === ver.name ? 'Preparing' : 'Download evidence bundle'}</button></p>
         </section>))}
+      <hr className="rule" />
+      <Settings />
     </div>);
 }
 createRoot(document.getElementById('root')!).render(<StrictMode><App /></StrictMode>);

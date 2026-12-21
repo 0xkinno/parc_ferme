@@ -6,9 +6,15 @@
 export interface PersistedQuery { name: string; cypher: string; paramsSchema: Array<{ name: string; type: 'ARI' | 'STRING' | 'INTEGER' | 'JSON'; required: boolean }> }
 
 export const QUERIES: Record<string, PersistedQuery> = {
+  // The live registry refuses undirected patterns ("Bidirectional relationships are not supported"), so each direction is its own query.
   links: {
-    name: 'parcferme_links',
-    cypher: 'MATCH (item:JiraWorkItem {ari: $item})-[:jira_work_item_links_jira_work_item]-(other:JiraWorkItem) RETURN other',
+    name: 'parcferme_links_out',
+    cypher: 'MATCH (item:JiraWorkItem {ari: $item})-[:jira_work_item_links_jira_work_item]->(other:JiraWorkItem) RETURN other',
+    paramsSchema: [{ name: 'item', type: 'ARI', required: true }],
+  },
+  linksIn: {
+    name: 'parcferme_links_in',
+    cypher: 'MATCH (other:JiraWorkItem)-[:jira_work_item_links_jira_work_item]->(item:JiraWorkItem {ari: $item}) RETURN other',
     paramsSchema: [{ name: 'item', type: 'ARI', required: true }],
   },
   remoteLinks: {
@@ -28,7 +34,7 @@ export const QUERIES: Record<string, PersistedQuery> = {
   },
   page: {
     name: 'parcferme_page',
-    cypher: 'MATCH (p:ConfluencePage {id: $id}) RETURN p',
-    paramsSchema: [{ name: 'id', type: 'STRING', required: true }],
+    cypher: 'MATCH (p:ConfluencePage {ari: $id}) RETURN p',
+    paramsSchema: [{ name: 'id', type: 'ARI', required: true }],
   },
 };

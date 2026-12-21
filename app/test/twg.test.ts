@@ -3,10 +3,10 @@ import { createTwg, issueAri, type Runner, type Row } from '@parc-ferme/core';
 import { QUERIES } from '@parc-ferme/core';
 import { world, principal } from './fakes';
 
-const keys = { links: 'k1', remoteLinks: 'k2', commits: 'k3', teams: 'k4', page: 'k5' };
+const keys = { links: 'k1', linksIn: 'k1b', remoteLinks: 'k2', commits: 'k3', teams: 'k4', page: 'k5' };
 const runnerWith = (answers: Record<string, Row[]>, calls: string[] = []): Runner => async (name, _key, params: any) => {
   calls.push(`${name}:${JSON.stringify(params)}`);
-  if (name === QUERIES.page!.name) return { rows: answers[`page:${params.id}`] ?? [], partial: false };
+  if (name === QUERIES.page!.name) return { rows: answers[`page:${String(params.id).split('/').pop()}`] ?? [], partial: false };
   return { rows: answers[name] ?? [], partial: false };
 };
 

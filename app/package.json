@@ -10,11 +10,12 @@
   },
   "dependencies": {
     "@forge/api": "^7.0.0",
+    "@forge/events": "^3.0.13",
     "@forge/kvs": "^1.0.0",
     "@forge/resolver": "^1.6.0",
     "@forge/teamwork-graph": "^5.3.1",
-    "@parc-ferme/engine": "*",
-    "@parc-ferme/core": "*"
+    "@parc-ferme/core": "*",
+    "@parc-ferme/engine": "*"
   },
   "devDependencies": {
     "@types/node": "^22.0.0"

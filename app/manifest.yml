@@ -202,9 +202,18 @@ modules:
       remote: scrutineer-remote
       route:
         path: /api/installed
+  consumer:
+    - key: demo-consumer
+      queue: demo-queue
+      resolver:
+        function: demo-fn
+        method: demo-event
   function:
     - key: resolver
       handler: index.resolver
+    - key: demo-fn
+      handler: index.demoHandler
+      timeoutSeconds: 900
     - key: validate
       handler: index.validate
     - key: onGraphChange

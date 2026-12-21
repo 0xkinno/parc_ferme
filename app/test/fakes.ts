@@ -5,11 +5,11 @@ export interface FakeIssue {
   reporter?: string; assignee?: string; links?: Array<{ to: string; type?: string }>; remote?: Array<{ title: string; url: string }>;
   hiddenFrom?: string[]; versions?: string[];
 }
-export interface FakePage { id: string; title: string; hiddenFrom?: string[] }
+export interface FakePage { id: string; title: string; hiddenFrom?: string[]; readers?: string[] }
 export interface World {
   issues: FakeIssue[]; pages: FakePage[]; users: Array<{ accountId: string; displayName: string; groups: string[] }>;
   calls: Array<{ actor: string; method: string; path: string; body?: unknown }>; created: number; props: Record<string, unknown>;
-  linkTypes: string[]; versions: Array<{ id: string; name: string }>; deleted: string[]; denyLinkTypes?: boolean; noConfluence?: boolean;
+  linkTypes: string[]; versions: Array<{ id: string; name: string }>; deleted: string[]; denyLinkTypes?: boolean; noConfluence?: boolean; admins?: string[]; comments?: Array<{ key: string; body: unknown }>;
 }
 
 export function world(): World {
@@ -93,7 +93,13 @@ export function httpFor(w: World, actor: 'app' | string): Http {
     if (method === 'GET' && p === '/wiki/api/v2/spaces') return w.noConfluence ? json(404) : json(200, { results: [{ id: 's1', key: 'SC' }] });
     if (method === 'GET' && p === '/wiki/rest/api/user/current') return json(200, { accountId: 'app-account' });
     if (method === 'POST' && p === '/wiki/api/v2/pages') { const id = String(2000 + w.pages.length); w.pages.push({ id, title: (init.body as any).title }); return json(200, { id }); }
-    if (method === 'PUT' && (m = /^\/wiki\/rest\/api\/content\/(\d+)\/restriction$/.exec(p))) { const ok = ((init.body as any).results[0].restrictions.user as Array<{ accountId: string }>).map(u => u.accountId); w.pages.find(x => x.id === m![1])!.hiddenFrom = w.users.map(u => u.accountId).filter(a => !ok.includes(a)); return json(200); }
+    if (method === 'PUT' && (m = /^\/wiki\/rest\/api\/content\/(\d+)\/restriction$/.exec(p))) { const ok = ((init.body as any).results[0].restrictions.user as Array<{ accountId: string }>).map(u => u.accountId); const pg = w.pages.find(x => x.id === m![1])!; pg.readers = ok; pg.hiddenFrom = w.users.map(u => u.accountId).filter(a => !ok.includes(a)); return json(200); }
+    if (method === 'GET' && (m = /^\/wiki\/rest\/api\/content\/(\d+)\/restriction\/byOperation\/read$/.exec(p))) { const pg = w.pages.find(x => x.id === m![1]); return json(200, { restrictions: { user: { results: (pg?.readers ?? []).map(accountId => ({ accountId })) } } }); }
+    if (method === 'DELETE' && (m = /^\/wiki\/rest\/api\/content\/(\d+)\/restriction$/.exec(p))) { const pg = w.pages.find(x => x.id === m![1])!; pg.readers = undefined; pg.hiddenFrom = []; return json(200); }
+    if (method === 'GET' && p === '/rest/api/3/myself') return json(200, { accountId: actor, displayName: actor });
+    if (method === 'GET' && p === '/rest/api/3/mypermissions') return json(200, { permissions: { ADMINISTER: { havePermission: (w.admins ?? []).includes(actor) } } });
+    if (method === 'POST' && (m = /^\/rest\/api\/3\/issue\/([^/]+)\/comment$/.exec(p))) { (w.comments ??= []).push({ key: m[1]!, body: init.body }); return json(201, { id: '1' }); }
+    if (method === 'GET' && /^\/rest\/api\/3\/issue\/[^/]+\/transitions$/.test(p)) return json(200, { transitions: [] });
     if (method === 'DELETE' && (m = /^\/wiki\/api\/v2\/pages\/(\d+)$/.exec(p))) { w.deleted.push(`page:${m[1]}`); return json(204); }
     return json(500, { error: `unhandled ${method} ${p}` });
   };

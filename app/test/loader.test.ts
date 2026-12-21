@@ -20,11 +20,12 @@ describe('demo loader', () => {
     expect(w.pages.filter(p => (p.hiddenFrom ?? []).length > 0).length).toBe(1);
     const prog = await kv.get<any>('demo:progress'); expect(prog.step).toBe('Done');
   });
-  it('the restricted hazard page is hidden from a human but reachable by the app', async () => {
+  it('the restricted hazard page is hidden from every human, the loader included, but reachable by the app', async () => {
     const w = empty(); await new DemoLoader(principal(w, 'bob'), memoryKv()).load('PF');
     const haz = w.pages.find(p => p.title.includes('held by the vehicle maker'))!;
     expect((await principal(w, 'carol').user.confluence(`/wiki/api/v2/pages/${haz.id}`)).status).toBe(403);
-    expect((await principal(w, 'bob').user.confluence(`/wiki/api/v2/pages/${haz.id}`)).status).toBe(200);
+    // The person who loaded the demo cannot open it either: a judge alone sees 26 of 27.
+    expect((await principal(w, 'bob').user.confluence(`/wiki/api/v2/pages/${haz.id}`)).status).toBe(403);
     expect((await principal(w, 'bob').app.confluence(`/wiki/api/v2/pages/${haz.id}`)).status).toBe(200);
   });
   it('links real GitHub sources to every created item', async () => {

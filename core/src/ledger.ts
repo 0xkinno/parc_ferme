@@ -3,6 +3,8 @@ import { DEFAULT_POLICY } from '@parc-ferme/engine';
 import type { KV, StoredAnalysis } from './ports.js';
 
 export interface DecisionRecord { changeKey: string; components: string[]; asil: Asil; signedBy: string; signedAt: string; snapshotHash: string; summary: string }
+export interface GrantRecord { request: string; changeKey: string; requester: string; approver: string; approverName?: string; at: string; nodeIds: string[] }
+export interface RequestRecord { key: string; changeKey: string; requester: string; requesterName?: string; pageIds: string[]; status: 'OPEN' | 'APPROVED'; createdAt: string; approvedBy?: string; approvedAt?: string }
 export interface ItemDecision { impact: AnalysisItem['impact']; reason: string; decidedBy?: string }
 
 /** Everything is in Forge storage. An issue property is only a searchable mirror, never the authority. */
@@ -50,6 +52,18 @@ export class Ledger {
   async decisionsFor(components: string[], exceptKey: string) {
     const set = new Set(components);
     return (await this.decisions()).filter(d => d.changeKey !== exceptKey && d.components.some(c => set.has(c)));
+  }
+
+  /** Access requests and the grants that came from them. The grant is what the signature later cites. */
+  requests = async () => (await this.kv.get<RequestRecord[]>('req:all')) ?? [];
+  async saveRequest(r: RequestRecord) {
+    const all = (await this.requests()).filter(x => x.key !== r.key); all.push(r);
+    await this.kv.set('req:all', all.sort((a, b) => a.createdAt.localeCompare(b.createdAt)));
+  }
+  grants = async (changeKey: string) => (await this.kv.get<GrantRecord[]>(`grants:${changeKey}`)) ?? [];
+  async addGrant(g: GrantRecord) {
+    const all = (await this.grants(g.changeKey)).filter(x => x.request !== g.request); all.push(g);
+    await this.kv.set(`grants:${g.changeKey}`, all);
   }
 
   getCreated = async () => (await this.kv.get<Array<{ type: string; id: string; key?: string }>>('demo:created')) ?? [];

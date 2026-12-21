@@ -1,6 +1,6 @@
 import { canonical, sha256 } from './canonical.js';
 import { everyItemDecided } from './impact.js';
-import type { Analysis, Coverage, Independence, Signature, TraceEdge, TraceNode } from './model.js';
+import type { AccessGrant, Analysis, Coverage, Independence, Signature, TraceEdge, TraceNode } from './model.js';
 import { compareEdges } from './trace.js';
 import { checkSigner, type IndependenceContext } from './independence.js';
 
@@ -39,6 +39,11 @@ export function canSign(a: Analysis, signer: string, ctx: IndependenceContext): 
   return { ok: reasons.length === 0, reasons, detail };
 }
 
+/** Seals one access grant to the analysis it unlocked. Editing any field, or reusing it on another analysis, changes the seal. */
+export async function grantSeal(g: Omit<AccessGrant, 'seal'>, changeKey: string, snapshot: string): Promise<string> {
+  return sha256(canonical({ change: changeKey, snapshot, request: g.request, requester: g.requester, approver: g.approver, at: g.at, nodeIds: [...g.nodeIds].sort() }));
+}
+
 export async function makeSignature(a: Analysis, signer: string, signedAt: string, reach: string, statement: string): Promise<Signature> {
   return { changeKey: a.changeKey, signedBy: signer, signedAt, snapshotHash: a.snapshotHash, reachHash: reach, independence: a.independenceRequired as Independence, statement, view: a.view };
 }
@@ -58,5 +63,11 @@ export async function verifyBundle(b: Bundle): Promise<BundleVerdict> {
   if (b.signature.changeKey !== b.analysis.changeKey) problems.push('The signature belongs to a different change.');
   if (!b.analysis.coverage.complete) problems.push('The analysis was signed while items were hidden from the signer.');
   if (b.signature.signedBy !== b.analysis.tracedFor) problems.push('The signer is not the person the analysis was traced for.');
+  for (const g of b.signature.accessGrants ?? []) {
+    if (g.seal !== await grantSeal(g, b.signature.changeKey, b.signature.snapshotHash)) problems.push(`Access grant ${g.request} was altered or belongs to another analysis.`);
+    if (g.requester !== b.signature.signedBy) problems.push(`Access grant ${g.request} was made for someone other than the signer.`);
+    const missing = g.nodeIds.filter(id => b.analysis.nodes.find(n => n.id === id)?.visibility !== 'SEEN');
+    if (missing.length) problems.push(`Access grant ${g.request} names items the signer did not see.`);
+  }
   return { ok: problems.length === 0, problems };
 }

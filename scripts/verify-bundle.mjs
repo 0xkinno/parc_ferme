@@ -18,6 +18,10 @@ function snapshotHash(a) {
   return createHash('sha256').update(canonical({ change: a.changeKey, nodes, edges, items, coverage })).digest('hex');
 }
 
+function grantSeal(g, changeKey, snapshot) {
+  return createHash('sha256').update(canonical({ change: changeKey, snapshot, request: g.request, requester: g.requester, approver: g.approver, at: g.at, nodeIds: [...g.nodeIds].sort() })).digest('hex');
+}
+
 const file = process.argv[2];
 if (!file) { console.error('usage: verify-bundle <bundle.json>'); process.exit(2); }
 const b = JSON.parse(readFileSync(file, 'utf8'));
@@ -36,6 +40,11 @@ for (const { analysis, signature } of bundles) {
   if (analysis.independenceRequired !== need) problems.push(`independence required is ${need}, the record says ${analysis.independenceRequired}`);
   if (!analysis.coverage.complete) problems.push('signed while items were hidden from the signer');
   if (signature.signedBy !== analysis.tracedFor) problems.push('signer is not the person the analysis was traced for');
+  for (const g of signature.accessGrants ?? []) {
+    if (g.seal !== grantSeal(g, signature.changeKey, signature.snapshotHash)) problems.push(`access grant ${g.request} was altered or belongs to another analysis`);
+    if (g.requester !== signature.signedBy) problems.push(`access grant ${g.request} was made for someone other than the signer`);
+    if (g.nodeIds.some(id => analysis.nodes.find(n => n.id === id)?.visibility !== 'SEEN')) problems.push(`access grant ${g.request} names items the signer did not see`);
+  }
   console.log(`${problems.length ? 'FAIL' : 'OK  '} ${analysis.changeKey} ${h.slice(0, 12)}${problems.length ? '  ' + problems.join('; ') : ''}`);
   if (problems.length) failed++;
 }

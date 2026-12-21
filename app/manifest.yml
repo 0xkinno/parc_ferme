@@ -115,6 +115,7 @@ modules:
         - pf-explain
         - pf-signers
         - pf-release
+        - pf-requests
   action:
     - key: pf-trace
       name: Trace a change
@@ -165,6 +166,18 @@ modules:
           type: string
           required: true
           description: Key of the change request
+    - key: pf-requests
+      name: My access requests
+      function: actRequests
+      actionVerb: GET
+      description: Lists the access requests the asking person made for hidden items on
+        their changes, and whether each was approved.
+      inputs:
+        scope:
+          title: Scope
+          type: string
+          required: false
+          description: Leave empty. Only the asking person's own requests are listed.
     - key: pf-release
       name: Release effect
       function: actRelease
@@ -188,6 +201,7 @@ modules:
           - pf-explain
           - pf-signers
           - pf-release
+          - pf-requests
   rovo:mcp:
     - key: pf-mcp
       name: Parc Fermé
@@ -197,6 +211,7 @@ modules:
         - pf-explain
         - pf-signers
         - pf-release
+        - pf-requests
   rovo:agentConnector:
     - key: scrutineer
       name: Scrutineer
@@ -259,6 +274,8 @@ modules:
       handler: index.actSignersFn
     - key: actRelease
       handler: index.actReleaseFn
+    - key: actRequests
+      handler: index.actRequestsFn
 
 remotes:
   - key: scrutineer-remote

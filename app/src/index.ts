@@ -12,7 +12,8 @@ import { recheckAfterChange, validateGate } from './service/gate';
 import { DemoLoader } from './service/demo';
 import { restrictRead, clearRestriction, readers, grantRead } from './service/access';
 import { evidenceBundle, releaseView } from './service/release';
-import { actExplain, actFind, actRelease, actSigners, actTrace } from './service/actions';
+import { actExplain, actFind, actRelease, actRequests, actSigners, actTrace } from './service/actions';
+import { approveRequest, cosignCandidates, createRequest, hiddenPages, listRequests } from './service/requests';
 import { BANNER_REST } from './copy';
 
 type Ctx = { accountId?: string; cloudId?: string; siteUrl?: string };
@@ -36,7 +37,10 @@ resolver.define('trace', async ({ payload, context }: any) => {
     if (t.analysis.view === 'TWG') await kv.set('diag:lastTrace', { key: payload.key, by: context.accountId, at: t.analysis.tracedAt, coverage: t.analysis.coverage, notes: t.notes, nodes: t.analysis.nodes.length });
     const sig = await ledger.getSignature(payload.key);
     const state = !sig ? 'UNSIGNED' : sig.reachHash !== t.reachHash ? 'STALE' : 'SIGNED';
+    const mineReq = (await listRequests(kv, { requester: context.accountId })).filter(r => r.changeKey === payload.key);
+    const grants = (await ledger.grants(payload.key)).filter(g => g.requester === context.accountId);
     return {
+      requests: mineReq, grants,
       analysis: t.analysis, reachHash: t.reachHash, truncated: t.truncated, notes: t.notes, state, signature: sig ?? null,
       candidates: t.candidates, membershipSource: t.independence.membershipSource,
       words: { coverage: coverageSentence(t.analysis.coverage), hidden: hiddenSentence(t.analysis.coverage) },
@@ -61,6 +65,41 @@ resolver.define('sign', async ({ payload, context }: any) => {
     // The signer is the invocation context. Nothing in the payload can name another person.
     return await signChange({ ...d, publisher: createPublisher(kv, context.siteUrl ?? '') }, payload.key, payload.expectedHash, payload.decisions ?? {});
   } catch (e) { return fail(e); }
+});
+
+
+const myName = async (p: ReturnType<typeof principal>) => { const r = await p.user.jira('/rest/api/3/myself'); return r.status === 200 ? (r.body?.displayName as string | undefined) : undefined; };
+
+resolver.define('access.request', async ({ payload, context }: any) => {
+  try {
+    const d = deps(context);
+    const { pageIds, hidden } = await hiddenPages(d, payload.key);
+    if (!hidden.length) return { error: 'NOTHING_HIDDEN', message: 'Nothing is hidden from you on this change.' };
+    if (!pageIds.length) return { error: 'NOT_PAGES', message: 'The hidden items are not Confluence pages, so access cannot be requested from here. Ask the people who own them.' };
+    return await createRequest(d.principal, kv, { changeKey: payload.key, pageIds, requester: context.accountId, requesterName: await myName(d.principal) });
+  } catch (e) { return fail(e); }
+});
+resolver.define('access.cosign.list', async ({ payload, context }: any) => { try { return await cosignCandidates(deps(context), payload.key); } catch (e) { return fail(e); } });
+resolver.define('access.cosign.ask', async ({ payload, context }: any) => {
+  try {
+    const d = deps(context); const { people } = await cosignCandidates(d, payload.key);
+    const chosen = people.filter(c => (payload.accountIds as string[] ?? []).includes(c.accountId));
+    if (!chosen.length) return { error: 'NOBODY', message: 'Choose someone from the list.' };
+    const mentions = chosen.flatMap(c => [{ type: 'mention', attrs: { id: c.accountId, text: `@${c.displayName}` } }, { type: 'text', text: ' ' }]);
+    const r = await d.principal.app.jira(`/rest/api/3/issue/${payload.key}/comment`, { method: 'POST', body: { body: { type: 'doc', version: 1, content: [{ type: 'paragraph', content: [...mentions, { type: 'text', text: 'can you open every item this change reaches, and co-sign its impact analysis? Parc Fermé found items the signer cannot open.' }] }] } } });
+    return { ok: r.status === 201, asked: chosen.map(c => c.displayName) };
+  } catch (e) { return fail(e); }
+});
+resolver.define('requests.list', async ({ context }: any) => {
+  try {
+    const p = principal(context);
+    const me = await p.user.jira('/rest/api/3/mypermissions?permissions=ADMINISTER');
+    return { requests: await listRequests(kv), canApprove: me.status === 200 && me.body?.permissions?.ADMINISTER?.havePermission === true };
+  } catch (e) { return fail(e); }
+});
+resolver.define('requests.approve', async ({ payload, context }: any) => {
+  try { const d = deps(context); const r = await approveRequest(d, payload.key, await myName(d.principal)); return r.ok ? r : { error: r.error, message: r.message }; }
+  catch (e) { return fail(e); }
 });
 
 resolver.define('release', async ({ context }: any) => { try { return await releaseView(principal(context), kv); } catch (e) { return fail(e); } });
@@ -93,19 +132,24 @@ resolver.define('demo.reset', async ({ context }: any) => { try { return await n
 resolver.define('setup.check', async ({ context }: any) => {
   const p = principal(context);
   const d = deps(context);
-  const out: Array<{ name: string; ok: boolean; detail: string }> = [];
-  out.push({ name: 'Teamwork Graph queries registered', ok: hasKeys(), detail: hasKeys() ? `${Object.keys(keys).length} registered` : 'Not registered. The panel uses the Jira and Confluence view and says so.' });
+  type Check = { name: string; ok: boolean; detail: string; why: string; manual?: boolean };
+  const out: Check[] = [];
+  out.push({ name: 'Teamwork Graph queries registered', ok: hasKeys(), why: 'The trace reads the graph as the person who signs.', detail: hasKeys() ? `${Object.keys(keys).length} registered` : 'Not registered. The panel uses the Jira and Confluence view and says so.' });
   if (d.twg) {
-    for (const [n, fn] of [['Teamwork Graph reads Jira work items for you', () => d.twg!.trace('0')], ['Teamwork Graph teams', () => d.twg!.teams([context.accountId])]] as const) {
-      try { await fn(); out.push({ name: n, ok: true, detail: 'Answered.' }); } catch (e) { out.push({ name: n, ok: false, detail: `${(e as Error).message}. A missing scope returns an empty answer, so check the scopes in Atlassian Administration.` }); }
+    for (const [n, why, fn] of [['Teamwork Graph answers for you', 'Without it the signer sees only what Jira links show.', () => d.twg!.trace('0')], ['Teams known to Teamwork Graph', 'Independence is judged from teams, not groups.', () => d.twg!.teams([context.accountId])]] as const) {
+      try { await fn(); out.push({ name: n, ok: true, why, detail: 'Answered.' }); } catch (e) { out.push({ name: n, ok: false, why, detail: `${(e as Error).message}. A missing scope returns an empty answer, so check the scopes in Atlassian Administration.` }); }
     }
   }
   const conn = await kv.get('graph:connection');
-  out.push({ name: 'Connector connected', ok: !!conn, detail: conn ? 'Signed decisions are written to Teamwork Graph.' : 'Not connected. Signing still works. Connect it in Atlassian Administration, Connected apps.' });
+  out.push({ name: 'Decision connector connected', ok: !!conn, why: 'Signed decisions become organisational memory the next trace can find.', detail: conn ? 'Signed decisions are written to Teamwork Graph.' : 'Not connected. Signing still works. Atlassian Administration, the site, Connected apps, Parc Fermé, Connections, Connect.' });
   const me = await p.user.jira('/rest/api/3/myself');
-  out.push({ name: 'Jira reachable as you', ok: me.status === 200, detail: `status ${me.status}` });
+  out.push({ name: 'Jira reachable as you', ok: me.status === 200, why: 'Every read is made as the signer.', detail: `status ${me.status}` });
   const cf = await p.app.confluence('/wiki/api/v2/spaces?limit=1');
-  out.push({ name: 'Confluence reachable as the app', ok: cf.status === 200, detail: cf.status === 200 ? 'Safety case pages can be created.' : 'Not installed. The restricted page moment is shown in the recorded replay only.' });
+  out.push({ name: 'Confluence installed', ok: cf.status === 200, why: 'The safety case pages and the held page need it.', detail: cf.status === 200 ? 'Safety case pages can be created.' : 'Not installed. The held page moment is shown in the recorded replay only.' });
+  const demo = await kv.get<{ finishedAt?: string; ok?: boolean }>('demo:progress');
+  out.push({ name: 'Safety case loaded', ok: !!demo?.finishedAt && demo.ok !== false, why: 'A real change to trace, about a minute.', detail: demo?.finishedAt ? 'Loaded.' : 'Not loaded. Use Load the safety case.' });
+  out.push({ name: 'MCP tools exposed', ok: false, manual: true, why: 'Coding agents can call the same checks.', detail: 'The app cannot see this setting. Connected apps, Parc Fermé, turn on Expose tools to MCP-compatible apps.' });
+  out.push({ name: 'Gate added to a workflow', ok: false, manual: true, why: 'This is what holds an unsigned change.', detail: 'The app cannot see this setting. Workflow editor, the transition to release, Validators, Parc Fermé gate.' });
   return { checks: out };
 });
 
@@ -149,6 +193,7 @@ export const actTraceFn = act((d, p) => actTrace(d, String(p.key)));
 export const actFindFn = act((d, p) => actFind(d, String(p.query ?? '')));
 export const actExplainFn = act((d, p) => actExplain(d, String(p.key)));
 export const actSignersFn = act((d, p) => actSigners(d, String(p.key)));
+export const actRequestsFn = act(d => actRequests(d));
 export const actReleaseFn = act((d, p) => actRelease(d, p.version ? String(p.version) : undefined));
 
 /** Operator entry point: a keyed web trigger so setup and checks need no browser. It only queues or reads the same jobs the UI does. */
@@ -220,6 +265,16 @@ export const opsHandler = async (req: { headers: Record<string, string[]>; body?
       if (b.mode === 'open') return reply(200, { ok: await clearRestriction(p.app, id) });
       if (b.mode === 'grant') return reply(200, { ok: await grantRead(p.app, id, String(b.accountId)) });
       return reply(200, await restrictRead(p.app, id, Array.isArray(b.accountIds) ? b.accountIds : []));
+    } catch (e) { return reply(200, fail(e)); }
+  }
+  if (b.action === 'request.create' || b.action === 'request.approve' || b.action === 'request.list') {
+    // Same service the panel uses, with the page ids and requester named by the operator.
+    const p = principal({ accountId: 'app', cloudId: b.cloudId, siteUrl: b.siteUrl });
+    try {
+      if (b.action === 'request.list') return reply(200, await listRequests(kv));
+      if (b.action === 'request.create') return reply(200, await createRequest(p, kv, { changeKey: b.key, pageIds: b.pageIds, requester: b.requester, requesterName: b.requesterName }));
+      const r = await approveRequest({ principal: { ...p, user: p.app }, kv, twg: null }, b.request, 'operator');
+      return reply(200, r);
     } catch (e) { return reply(200, fail(e)); }
   }
   if (b.action === 'diag') return reply(200, (await kv.get('diag:lastTrace')) ?? null);

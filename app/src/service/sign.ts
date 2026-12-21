@@ -1,4 +1,4 @@
-import { canSign, makeSignature, type Analysis, type Signature, type RefusalReason } from '@parc-ferme/engine';
+import { canSign, makeSignature, grantSeal, type Analysis, type Signature, type RefusalReason } from '@parc-ferme/engine';
 import { type KV, type Principal, type TwgPort, Ledger, traceChange, type TraceOutput, nowIso, pool } from '@parc-ferme/core';
 import { STATEMENT, REVERIFY_SUMMARY } from '../copy';
 
@@ -29,6 +29,13 @@ export async function signChange(
 
   const signedAt = (deps.now ?? nowIso)();
   const sig = await makeSignature(t.analysis, p.accountId, signedAt, t.reachHash, STATEMENT);
+  // Items that became visible through an approved request are cited in the signature, sealed to this snapshot.
+  const seen = new Set(t.analysis.nodes.filter(n => n.visibility === 'SEEN').map(n => n.id));
+  const grants = (await ledger.grants(changeKey)).filter(g => g.requester === p.accountId && g.nodeIds.every(id => seen.has(id)));
+  if (grants.length) sig.accessGrants = await Promise.all(grants.map(async g => {
+    const base = { request: g.request, requester: g.requester, approver: g.approver, at: g.at, nodeIds: g.nodeIds };
+    return { ...base, seal: await grantSeal(base, changeKey, sig.snapshotHash) };
+  }));
   await ledger.saveSignature(sig);
   await ledger.saveSignedAnalysis(t.analysis);
   const components = [...new Set(t.analysis.nodes.filter(n => n.kind === 'component' && n.key).map(n => n.key!))];

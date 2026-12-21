@@ -33,3 +33,55 @@ textarea { width:100%; min-height:60px; }
 .skeleton { height:14px; background:var(--rule); margin:8px 0; opacity:.6; }
 @media (prefers-reduced-motion: no-preference) { button { transition: background-color .12s; } }
 @media (max-width: 640px) { .wrap { padding:12px; } th:nth-child(n+4), td:nth-child(n+4) { display:none; } }
+
+/* Dark theme: Forge sets data-color-mode on <html> when view.theme.enable() has run. */
+html[data-color-mode="dark"] { --paper:#161A22; --ink:#E6E9EF; --atlas:#6CA0FF; --graph:#38C6E8; --flag:#F5B14A; --flag-bg:#3A2B10; --signed:#59D99B; --signed-bg:#12301F; --rule:#323A48; --muted:#A5AEBD; }
+html[data-color-mode="dark"] .card, html[data-color-mode="dark"] select, html[data-color-mode="dark"] input, html[data-color-mode="dark"] textarea { background:#1D222C; }
+html[data-color-mode="dark"] button.primary { color:#0B1830; }
+html[data-color-mode="dark"] .notice.err { background:#3A1612; border-color:#F97066; }
+
+.head { display:flex; align-items:baseline; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+.meter { display:grid; grid-template-columns:auto 1fr; gap:4px 18px; align-items:center; }
+.meter .big { font:400 44px/1 'Instrument Serif', Georgia, serif; }
+.meter .big small { font:400 15px Geist, system-ui, sans-serif; color:var(--muted); margin-left:6px; }
+.meter .bar { height:10px; border-radius:6px; background:var(--rule); overflow:hidden; display:flex; }
+.meter .bar i { display:block; height:100%; }
+.meter .bar .s { background:var(--signed); } .meter .bar .h { background:var(--flag); }
+.meter .say { grid-column:1 / -1; margin:6px 0 0; }
+.grid2 { display:grid; grid-template-columns:minmax(260px, 340px) 1fr; gap:16px; align-items:start; }
+@media (max-width: 760px) { .grid2 { grid-template-columns:1fr; } }
+.map { width:100%; height:auto; display:block; }
+.map .ring { fill:none; stroke:var(--rule); stroke-dasharray:2 4; }
+.map .edge { stroke:var(--muted); stroke-opacity:.35; stroke-width:1; }
+.map .node { stroke:var(--paper); stroke-width:1.5; }
+.map .held { fill:none; stroke:var(--flag); stroke-width:2.6; }
+.map .core { fill:var(--ink); }
+.map text { font:11px Geist, system-ui, sans-serif; fill:var(--muted); }
+@media (prefers-reduced-motion: no-preference) {
+  .map .edge { stroke-dasharray:140; stroke-dashoffset:140; animation:draw .7s ease-out both; animation-delay:calc(var(--i) * 12ms); }
+  .map .node, .map .held { transform-box:fill-box; transform-origin:center; animation:pop .45s cubic-bezier(.2,.8,.3,1.3) both; animation-delay:calc(var(--i) * 16ms + .25s); }
+  @keyframes draw { to { stroke-dashoffset:0; } }
+  @keyframes pop { from { opacity:0; transform:scale(.2); } to { opacity:1; transform:scale(1); } }
+}
+.legend { display:flex; gap:12px; flex-wrap:wrap; margin:6px 0 0; font-size:12px; color:var(--muted); }
+.legend span { display:inline-flex; align-items:center; gap:5px; }
+.dot { width:10px; height:10px; border-radius:50%; display:inline-block; }
+.dot.hollow { background:transparent; border:2px solid var(--flag); }
+.ask { border:1px solid var(--flag); background:var(--flag-bg); padding:12px 14px; margin:12px 0; border-radius:4px; }
+.ask h3 { margin:0 0 4px; }
+.ask .row { display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; }
+.people { list-style:none; margin:8px 0; padding:0; display:grid; gap:4px; }
+.stamp { display:inline-flex; align-items:center; gap:10px; border:2px solid var(--signed); color:var(--signed); padding:8px 14px; border-radius:4px; font-weight:600; transform:rotate(-1.2deg); }
+.stamp .mono { font-weight:400; }
+.seenAt { color:var(--signed); font-size:12px; }
+.tabs { display:flex; gap:4px; border-bottom:1px solid var(--rule); margin:0 0 14px; }
+.tabs button { border:0; border-bottom:2px solid transparent; border-radius:0; padding:8px 12px; }
+.tabs button[aria-selected="true"] { border-bottom-color:var(--atlas); font-weight:600; }
+.steps { list-style:none; margin:0; padding:0; display:grid; gap:8px; }
+.steps li { display:grid; grid-template-columns:24px 1fr; gap:10px; align-items:start; padding:10px 12px; border:1px solid var(--rule); background:#fff; border-radius:4px; }
+html[data-color-mode="dark"] .steps li { background:#1D222C; }
+.tick { width:20px; height:20px; border-radius:50%; border:2px solid var(--rule); display:grid; place-items:center; font-size:12px; line-height:1; }
+.tick.on { background:var(--signed); border-color:var(--signed); color:#fff; }
+.empty { text-align:center; padding:28px 12px; border:1px dashed var(--rule); border-radius:6px; }
+.empty p { margin:4px 0 12px; }
+.sr { position:absolute; left:-9999px; }

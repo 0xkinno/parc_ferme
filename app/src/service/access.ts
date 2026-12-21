@@ -3,7 +3,10 @@ import type { Apis } from '@parc-ferme/core';
 /** Who the app is, in Confluence. The app must always stay on a restriction it sets, or it could not trace the page. */
 export async function appAccountId(app: Apis): Promise<string | null> {
   const me = await app.confluence('/wiki/rest/api/user/current');
-  return me.status === 200 ? (me.body?.accountId as string) ?? null : null;
+  if (me.status === 200 && me.body?.accountId) return me.body.accountId as string;
+  // Fallback: the app's own user is the account the app wrote its first restriction as; ask Jira instead.
+  const j = await app.jira('/rest/api/3/myself');
+  return j.status === 200 ? (j.body?.accountId as string) ?? null : null;
 }
 
 /** Page read restriction: the app plus the named people. Everyone else, site admins included, loses read access. */

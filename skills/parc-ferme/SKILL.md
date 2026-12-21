@@ -15,6 +15,8 @@ Parc Fermé is a Forge app for Jira and Confluence. It traces what a change reac
 | `pf-find` | Find changes that reach a component or an ASIL level. |
 | `pf-explain` | Explain why an item is listed, with the path from the change to it. |
 | `pf-signers` | List who may sign under the independence level the change needs. |
+| `pf-release` | Summarise a release version: how many changes are unsigned and which regulation tags it touches. |
+| `pf-requests` | List the caller's own access requests for hidden items and whether each was approved. |
 
 ## How to use them
 

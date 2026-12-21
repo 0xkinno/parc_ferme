@@ -62,6 +62,12 @@ export interface Signature {
   independence: Independence;
   statement: string;
   view: 'TWG' | 'REST';
+  /** Items that became visible to the signer through an approved access request. Each carries a seal over its own fields and this signature's snapshot hash. */
+  accessGrants?: AccessGrant[];
+}
+
+export interface AccessGrant {
+  request: string; requester: string; approver: string; at: string; nodeIds: string[]; seal: string;
 }
 
 export interface Policy {

@@ -1,6 +1,7 @@
 import { coverageSentence, hiddenSentence, checkSigner, INELIGIBLE, kindWord } from '@parc-ferme/engine';
 import { type KV, type Principal, type TwgPort, Ledger, traceChange, currentReachHash } from '@parc-ferme/core';
 import { listChanges, releaseView } from './release';
+import { listRequests } from './requests';
 
 export interface ActionDeps { principal: Principal; kv: KV; twg: TwgPort | null }
 
@@ -54,4 +55,10 @@ export async function actRelease(d: ActionDeps, version?: string) {
   const v = await releaseView(d.principal, d.kv);
   const pick = version ? v.versions.filter(x => x.name.toLowerCase() === version.toLowerCase()) : v.versions;
   return { versions: pick.map(x => ({ name: x.name, changes: x.changes.length, unsigned: x.unsigned, regulationEffect: x.effect })) };
+}
+
+/** Open access requests the asking person made. Counts and keys only: what is held is never named. */
+export async function actRequests(d: ActionDeps) {
+  const mine = await listRequests(d.kv, { requester: d.principal.accountId });
+  return { count: mine.length, requests: mine.map(r => ({ request: r.key, change: r.changeKey, items: r.pageIds.length, status: r.status, askedAt: r.createdAt.slice(0, 10), approvedAt: r.approvedAt?.slice(0, 10) })) };
 }

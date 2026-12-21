@@ -119,7 +119,7 @@ export async function reachFrom(apis: Apis, changeKey: string, policy: Policy = 
           visited.add(l.otherId);
           const other = fetched.get(l.otherId);
           // Re-verification tasks the app files after a signature are consequences of it, not part of what was signed.
-          if (other && !other.labels.includes('pf-reverify')) {
+          if (other && !other.labels.includes('pf-reverify') && !other.labels.includes('pf-access-request')) {
             const kind = kindOf(other);
             nodes.set(oid, { id: oid, kind, key: other.key, title: other.summary, asil: asilOf(other.labels), owner: other.assignee, hop: hop + 1 });
             compNodes(other, hop + 1);

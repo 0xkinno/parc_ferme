@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { call, isFailure } from './api';
 
-interface Check { name: string; ok: boolean; detail: string }
+interface Check { name: string; ok: boolean; detail: string; why: string; manual?: boolean }
 interface Policy { asilToIndependence: Record<string, string>; hopLimit: number; nodeLimit: number; reverifyAsil: string[]; reverifyMaxHops: number; componentTags: Record<string, string[]>; teamToDepartment: Record<string, string> }
 
 export function Settings() {
@@ -28,10 +28,13 @@ export function Settings() {
     <div>
       <h2>Setup and settings</h2>
       {msg && <div className={`notice ${msg.ok ? 'ok' : 'err'}`} role="status">{msg.text}</div>}
-      <h2>Setup checks</h2>
-      {!checks ? <div className="skeleton" aria-busy="true" /> : <table><thead><tr><th>Check</th><th>Result</th><th>Detail</th></tr></thead><tbody>
-        {checks.map(c => <tr key={c.name}><td>{c.name}</td><td><span className={`pill ${c.ok ? 'signed' : 'hold'}`}>{c.ok ? 'OK' : 'Needs attention'}</span></td><td className="muted">{c.detail}</td></tr>)}
-      </tbody></table>}
+      <h2>Setup checklist</h2>
+      <p className="muted">Ticks itself when the app sees the step done. Two steps cannot be seen from here, so they stay open until you have done them.</p>
+      {!checks ? <div className="skeleton" aria-busy="true" /> : <ul className="steps">
+        {checks.map(c => <li key={c.name}><span className={`tick ${c.ok ? 'on' : ''}`} aria-hidden="true">{c.ok ? '\u2713' : ''}</span>
+          <div><strong>{c.name}</strong> <span className="sr">{c.ok ? 'done' : c.manual ? 'do this yourself' : 'needs attention'}</span><div className="muted">{c.why}</div>{!c.ok && <div>{c.detail}</div>}</div></li>)}
+      </ul>}
+      <p><button disabled={!!busy} onClick={refresh}>Check again</button></p>
       <hr className="rule" />
       <h2>Independence policy</h2>
       {!policy ? <div className="skeleton" /> : <>

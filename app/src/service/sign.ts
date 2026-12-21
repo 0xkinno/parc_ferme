@@ -1,5 +1,5 @@
 import { canSign, makeSignature, type Analysis, type Signature, type RefusalReason } from '@parc-ferme/engine';
-import { type KV, type Principal, type TwgPort, Ledger, traceChange, type TraceOutput, nowIso } from '@parc-ferme/core';
+import { type KV, type Principal, type TwgPort, Ledger, traceChange, type TraceOutput, nowIso, pool } from '@parc-ferme/core';
 import { STATEMENT, REVERIFY_SUMMARY } from '../copy';
 
 export interface Publisher { publish(sig: Signature, a: Analysis): Promise<'PUSHED' | 'NO_CONNECTION' | 'FAILED'> }
@@ -55,9 +55,9 @@ async function createReverification(p: Principal, changeKey: string, a: Analysis
   const project = changeKey.split('-')[0]!;
   const want = a.items.filter(i => i.impact === 'REVERIFY');
   const out: Array<{ key: string; for: string }> = [];
-  for (const i of want) {
+  await pool(want, 4, async i => {
     const node = a.nodes.find(n => n.id === i.nodeId);
-    if (!node?.key || node.visibility !== 'SEEN') continue;
+    if (!node?.key || node.visibility !== 'SEEN') return;
     const r = await p.app.jira('/rest/api/3/issue', { method: 'POST', body: { fields: {
       project: { key: project }, issuetype: { name: 'Task' }, summary: REVERIFY_SUMMARY(node.key, changeKey), labels: ['pf-reverify'],
       ...(node.owner ? { assignee: { accountId: node.owner } } : {}),
@@ -66,6 +66,6 @@ async function createReverification(p: Principal, changeKey: string, a: Analysis
       out.push({ key: r.body.key, for: node.key });
       await p.app.jira('/rest/api/3/issueLink', { method: 'POST', body: { type: { name: 'Relates' }, inwardIssue: { key: r.body.key }, outwardIssue: { key: changeKey } } });
     }
-  }
+  });
   return out;
 }

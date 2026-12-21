@@ -29,4 +29,10 @@ describe('connector', () => {
     expect((await onConnectionChange(kv, { action: 'DELETED', connectionId: 'c-2' })).message).toBe('Connection removed.');
     expect(await kv.get(CONNECTION_KEY)).toBeUndefined();
   });
+  it('matches what the live ingestion API accepted: uppercase category and a timestamp inside associations', () => {
+    const sig: any = { changeKey: 'SAF-41', signedAt: '2026-12-21T20:00:00.000Z', snapshotHash: 'h', independence: 'I1' };
+    const d: any = decisionDocument(sig, { items: [], coverage: { seen: 1, hiddenFromYou: 0 }, asilMax: 'B' } as any, 'https://x.atlassian.net', 1);
+    expect(d['atlassian:document'].type.category).toBe('DOCUMENT');
+    expect(d.associations.lastUpdatedAt).toBe(sig.signedAt);
+  });
 });

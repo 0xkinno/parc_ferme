@@ -197,6 +197,19 @@ export const opsHandler = async (req: { headers: Record<string, string[]>; body?
       return reply(200, { changeKey: b.key, recordedAt: new Date().toISOString(), nodes: r.nodes, edges: r.edges, components: r.components });
     } catch (e) { return reply(200, fail(e)); }
   }
+  if (b.action === 'connector') {
+    // Reports the stored connection and, with push:true, republishes an existing signed decision to Teamwork Graph.
+    const p = principal({ accountId: 'app', cloudId: b.cloudId, siteUrl: b.siteUrl });
+    try {
+      const connected = !!(await kv.get('graph:connection'));
+      if (!b.push) return reply(200, { connected });
+      const sig = await new Ledger(kv).getSignature(b.key);
+      if (!sig) return reply(200, { connected, error: 'NOT_SIGNED' });
+      const t = await traceChange({ principal: { ...p, user: p.app }, kv, twg: null }, b.key);
+      let detail: unknown; const out = await createPublisher(kv, b.siteUrl ?? '', async r => { try { const x: any = await (await import('@forge/teamwork-graph')).graph.setObjects(r); detail = x; return x; } catch (e: any) { detail = String(e?.message ?? e); return { success: false }; } }).publish(sig, t.analysis);
+      return reply(200, { connected, result: out, detail });
+    } catch (e) { return reply(200, fail(e)); }
+  }
   if (b.action === 'diag') return reply(200, (await kv.get('diag:lastTrace')) ?? null);
   if (b.action === 'twg') {
     const { QUERIES } = await import('@parc-ferme/core');

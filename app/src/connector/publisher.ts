@@ -19,8 +19,8 @@ export function decisionDocument(sig: Signature, a: Analysis, siteUrl: string, n
     displayName: `Impact analysis ${sig.changeKey}, signed`,
     url: `${siteUrl}/browse/${sig.changeKey}`, createdAt: sig.signedAt, lastUpdatedAt: sig.signedAt,
     permissions: [{ accessControls: [{ principals: [{ type: 'EVERYONE' }] }] }],
-    associations: { set: [{ associationType: 'issueIdOrKeys', values: [sig.changeKey] }] },
-    'atlassian:document': { type: { category: 'document', mimeType: 'text/plain' }, content: { mimeType: 'text/plain', text } },
+    associations: { set: [{ associationType: 'issueIdOrKeys', values: [sig.changeKey] }], lastUpdatedAt: sig.signedAt },
+    'atlassian:document': { type: { category: 'DOCUMENT', mimeType: 'text/plain' }, content: { mimeType: 'text/plain', text } },
   };
 }
 

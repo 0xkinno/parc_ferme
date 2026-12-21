@@ -1,0 +1,19 @@
+{
+  "name": "parc-ferme",
+  "private": true,
+  "version": "0.1.0",
+  "license": "MIT",
+  "author": "0xkinno",
+  "engines": { "node": ">=22.23" },
+  "workspaces": ["engine", "measure"],
+  "scripts": {
+    "test": "npm run test -w engine",
+    "typecheck": "npm run typecheck -w engine",
+    "check-copy": "node scripts/check-copy.mjs"
+  },
+  "devDependencies": {
+    "typescript": "^5.6.0",
+    "vitest": "^2.1.0",
+    "@vitest/coverage-v8": "^2.1.0"
+  }
+}

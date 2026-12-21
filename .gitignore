@@ -1,0 +1,13 @@
+reference/
+.env
+.env.*
+!.env.example
+node_modules/
+measure/data/
+.forge/
+playwright/.auth/
+dist/
+coverage/
+*.log
+.vercel/
+.DS_Store

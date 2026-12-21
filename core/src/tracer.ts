@@ -33,6 +33,9 @@ async function candidatesFor(p: Principal, changeKey: string) {
   return r.body.filter((u: any) => u.accountType === 'atlassian' && u.active !== false && !/(^|[-\s])bot\d*$|bitbucket/i.test(u.displayName ?? '')).map((u: any) => ({ accountId: u.accountId as string, displayName: (u.displayName as string) ?? u.accountId }));
 }
 
+// Product access groups (everyone is in jira-users, confluence-users, and so on) say nothing about which team a person works in.
+const PRODUCT_GROUP = /^(atlassian-addons|administrators$|site-admins$|system-administrators$)|^(jira|confluence|projects|goals|analytics|bitbucket|loom|talent|focus|guard-detect|studio|statuspage|assets|rovo-dev-agents)-.*(users|user-access-admins|admins|guests|customers|contributors|viewers|stakeholders|agents)(-|$)/i;
+
 async function membership(p: Principal, twg: TwgPort | null, accounts: string[]): Promise<{ map: Record<string, string[]>; source: MembershipSource }> {
   if (twg) {
     try { const t = await twg.teams(accounts); if (t && Object.values(t).some(v => v.length)) return { map: t, source: 'teams' }; } catch { /* fall through to groups */ }
@@ -40,7 +43,7 @@ async function membership(p: Principal, twg: TwgPort | null, accounts: string[])
   const map: Record<string, string[]> = {};
   await pool(accounts, 6, async a => {
     const r = await p.app.jira(`/rest/api/3/user/groups?accountId=${encodeURIComponent(a)}`);
-    if (r.status === 200 && Array.isArray(r.body)) map[a] = r.body.map((g: any) => g.name as string).filter(n => n !== 'jira-software-users' && !n.startsWith('atlassian-addons'));
+    if (r.status === 200 && Array.isArray(r.body)) map[a] = r.body.map((g: any) => g.name as string).filter(n => !PRODUCT_GROUP.test(n));
   });
   return Object.keys(map).length ? { map, source: 'groups' } : { map, source: 'none' };
 }

@@ -1,0 +1,11 @@
+{
+  "name": "@parc-ferme/measure",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "map": "tsx map.ts",
+    "opendbc": "tsx opendbc.ts"
+  },
+  "devDependencies": { "tsx": "^4.19.0", "@types/node": "^22.0.0" }
+}

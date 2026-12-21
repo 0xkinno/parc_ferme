@@ -1,0 +1,223 @@
+{
+  "repo": "commaai/opendbc",
+  "pinnedEnd": "8ce7a970bc461da138aa5e54239afcfd02d5b4ca",
+  "since": "2025-01-01",
+  "families": [
+    {
+      "name": "body",
+      "modes": [
+        "opendbc/safety/modes/body.h"
+      ],
+      "carDir": "opendbc/car/body",
+      "tests": [
+        "opendbc/safety/tests/test_body.py"
+      ]
+    },
+    {
+      "name": "byd",
+      "modes": [
+        "opendbc/safety/modes/byd.h"
+      ],
+      "carDir": "opendbc/car/byd",
+      "tests": [
+        "opendbc/safety/tests/test_byd.py"
+      ]
+    },
+    {
+      "name": "chrysler",
+      "modes": [
+        "opendbc/safety/modes/chrysler.h",
+        "opendbc/safety/modes/chrysler_common.h",
+        "opendbc/safety/modes/chrysler_cusw.h"
+      ],
+      "carDir": "opendbc/car/chrysler",
+      "tests": [
+        "opendbc/safety/tests/test_chrysler.py",
+        "opendbc/safety/tests/test_chrysler_cusw.py"
+      ]
+    },
+    {
+      "name": "defaults",
+      "modes": [
+        "opendbc/safety/modes/defaults.h"
+      ],
+      "carDir": null,
+      "tests": [
+        "opendbc/safety/tests/test_defaults.py"
+      ]
+    },
+    {
+      "name": "elm327",
+      "modes": [
+        "opendbc/safety/modes/elm327.h"
+      ],
+      "carDir": null,
+      "tests": [
+        "opendbc/safety/tests/test_elm327.py"
+      ]
+    },
+    {
+      "name": "ford",
+      "modes": [
+        "opendbc/safety/modes/ford.h"
+      ],
+      "carDir": "opendbc/car/ford",
+      "tests": [
+        "opendbc/safety/tests/test_ford.py"
+      ]
+    },
+    {
+      "name": "gm",
+      "modes": [
+        "opendbc/safety/modes/gm.h"
+      ],
+      "carDir": "opendbc/car/gm",
+      "tests": [
+        "opendbc/safety/tests/test_gm.py"
+      ]
+    },
+    {
+      "name": "honda",
+      "modes": [
+        "opendbc/safety/modes/honda.h"
+      ],
+      "carDir": "opendbc/car/honda",
+      "tests": [
+        "opendbc/safety/tests/test_honda.py"
+      ]
+    },
+    {
+      "name": "hyundai",
+      "modes": [
+        "opendbc/safety/modes/hyundai.h",
+        "opendbc/safety/modes/hyundai_canfd.h",
+        "opendbc/safety/modes/hyundai_common.h"
+      ],
+      "carDir": "opendbc/car/hyundai",
+      "tests": [
+        "opendbc/safety/tests/hyundai_common.py",
+        "opendbc/safety/tests/test_hyundai.py",
+        "opendbc/safety/tests/test_hyundai_canfd.py"
+      ]
+    },
+    {
+      "name": "mazda",
+      "modes": [
+        "opendbc/safety/modes/mazda.h"
+      ],
+      "carDir": "opendbc/car/mazda",
+      "tests": [
+        "opendbc/safety/tests/test_mazda.py"
+      ]
+    },
+    {
+      "name": "mg",
+      "modes": [
+        "opendbc/safety/modes/mg.h"
+      ],
+      "carDir": "opendbc/car/mg",
+      "tests": [
+        "opendbc/safety/tests/test_mg.py"
+      ]
+    },
+    {
+      "name": "nissan",
+      "modes": [
+        "opendbc/safety/modes/nissan.h"
+      ],
+      "carDir": "opendbc/car/nissan",
+      "tests": [
+        "opendbc/safety/tests/test_nissan.py"
+      ]
+    },
+    {
+      "name": "psa",
+      "modes": [
+        "opendbc/safety/modes/psa.h"
+      ],
+      "carDir": "opendbc/car/psa",
+      "tests": [
+        "opendbc/safety/tests/test_psa.py"
+      ]
+    },
+    {
+      "name": "rivian",
+      "modes": [
+        "opendbc/safety/modes/rivian.h"
+      ],
+      "carDir": "opendbc/car/rivian",
+      "tests": [
+        "opendbc/safety/tests/test_rivian.py"
+      ]
+    },
+    {
+      "name": "subaru",
+      "modes": [
+        "opendbc/safety/modes/subaru.h",
+        "opendbc/safety/modes/subaru_preglobal.h"
+      ],
+      "carDir": "opendbc/car/subaru",
+      "tests": [
+        "opendbc/safety/tests/test_subaru.py",
+        "opendbc/safety/tests/test_subaru_preglobal.py"
+      ]
+    },
+    {
+      "name": "tesla",
+      "modes": [
+        "opendbc/safety/modes/tesla.h"
+      ],
+      "carDir": "opendbc/car/tesla",
+      "tests": [
+        "opendbc/safety/tests/test_tesla.py"
+      ]
+    },
+    {
+      "name": "toyota",
+      "modes": [
+        "opendbc/safety/modes/toyota.h"
+      ],
+      "carDir": "opendbc/car/toyota",
+      "tests": [
+        "opendbc/safety/tests/test_toyota.py"
+      ]
+    },
+    {
+      "name": "volkswagen",
+      "modes": [
+        "opendbc/safety/modes/volkswagen_common.h",
+        "opendbc/safety/modes/volkswagen_meb.h",
+        "opendbc/safety/modes/volkswagen_mlb.h",
+        "opendbc/safety/modes/volkswagen_mqb.h",
+        "opendbc/safety/modes/volkswagen_pq.h"
+      ],
+      "carDir": "opendbc/car/volkswagen",
+      "tests": [
+        "opendbc/safety/tests/test_volkswagen_meb.py",
+        "opendbc/safety/tests/test_volkswagen_mlb.py",
+        "opendbc/safety/tests/test_volkswagen_mqb.py",
+        "opendbc/safety/tests/test_volkswagen_pq.py"
+      ]
+    }
+  ],
+  "coreSafety": [
+    "opendbc/safety/safety.h",
+    "opendbc/safety/declarations.h",
+    "opendbc/safety/helpers.h",
+    "opendbc/safety/can.h",
+    "opendbc/safety/ignition.h",
+    "opendbc/safety/lateral.h",
+    "opendbc/safety/longitudinal.h"
+  ],
+  "coreTests": [
+    "opendbc/safety/tests/common.py",
+    "opendbc/safety/tests/test_globals.py"
+  ],
+  "dbcAlias": {
+    "vw": "volkswagen",
+    "fca": "chrysler",
+    "cadillac": "gm",
+    "opel": "gm",
+    "FORD": "ford"
+  }
+}

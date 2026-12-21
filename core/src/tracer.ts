@@ -30,7 +30,7 @@ async function canOpen(p: Principal, id: string): Promise<boolean> {
 async function candidatesFor(p: Principal, changeKey: string) {
   const r = await p.app.jira(`/rest/api/3/user/assignable/search?issueKey=${encodeURIComponent(changeKey)}&maxResults=50`);
   if (r.status !== 200 || !Array.isArray(r.body)) return [];
-  return r.body.filter((u: any) => u.accountType !== 'app' && u.active !== false).map((u: any) => ({ accountId: u.accountId as string, displayName: (u.displayName as string) ?? u.accountId }));
+  return r.body.filter((u: any) => u.accountType === 'atlassian' && u.active !== false && !/(^|[-\s])bot\d*$|bitbucket/i.test(u.displayName ?? '')).map((u: any) => ({ accountId: u.accountId as string, displayName: (u.displayName as string) ?? u.accountId }));
 }
 
 async function membership(p: Principal, twg: TwgPort | null, accounts: string[]): Promise<{ map: Record<string, string[]>; source: MembershipSource }> {

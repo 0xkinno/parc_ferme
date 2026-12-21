@@ -5,9 +5,15 @@ import { graphqlDocument, type Row, type Runner } from '@parc-ferme/core';
 const make = (who: 'asUser' | 'asApp'): Runner => async (name, queryKey, params, maxPages = 6) => {
   const rows: Row[] = []; let after: string | undefined; let partial = false;
   for (let page = 0; page < maxPages; page++) {
-    const res: any = await (api as any)[who]().requestTeamworkGraph(graphqlDocument(name), { queryKey, params, first: 25, ...(after ? { after } : {}) }, name);
-    const body = typeof res?.json === 'function' ? await res.json() : res;
-    const cq = body?.data?.customQuery;
+    let body: any; let cq: any;
+    // The graph answers "temporarily unavailable" now and then. A short retry hides that from the signer.
+    for (let attempt = 0; attempt < 3; attempt++) {
+      const res: any = await (api as any)[who]().requestTeamworkGraph(graphqlDocument(name), { queryKey, params, first: 25, ...(after ? { after } : {}) }, name);
+      body = typeof res?.json === 'function' ? await res.json() : res;
+      cq = body?.data?.customQuery;
+      if (cq || !/temporar|unavailable|try again|retry/i.test(String(body?.errors?.[0]?.message ?? ''))) break;
+      await new Promise(r => setTimeout(r, 400 * (attempt + 1)));
+    }
     if (!cq) throw Object.assign(new Error(body?.errors?.[0]?.message ?? 'graph error'), { code: body?.errors?.[0]?.extensions?.code });
     for (const e of cq.edges ?? []) {
       const row: Row = {};

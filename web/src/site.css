@@ -9,3 +9,22 @@ h1{font-family:'Instrument Serif',serif;font-weight:400;font-size:clamp(34px,6vw
 .proof{border-top:1px solid var(--rule);margin-top:40px;padding-top:24px}
 .proof h2{font-family:'Instrument Serif',serif;font-weight:400;font-size:28px;margin:0 0 8px}
 a{color:var(--atlas)}footer{margin-top:48px;font-size:13px;color:#4a5670}code{font-family:'Geist Mono',monospace}
+.top{display:flex;justify-content:space-between;align-items:center;max-width:960px;margin:0 auto;padding:20px 24px}
+.mark{font-family:'Instrument Serif',serif;font-size:24px}.top nav a{margin-left:20px;text-decoration:none}
+main{max-width:760px}
+.card{background:#fff;border:1px solid var(--rule);border-radius:14px;padding:24px;margin:36px 0}
+.card h2,section h2{font-family:'Instrument Serif',serif;font-weight:400;font-size:28px;margin:0 0 12px}
+.tabs{display:flex;gap:8px;margin-bottom:12px}
+.tabs button{border:1px solid var(--rule);background:var(--paper);padding:8px 14px;border-radius:999px;font:inherit;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.big{font-size:20px;margin:8px 0}
+.dots{list-style:none;display:flex;flex-wrap:wrap;gap:6px;padding:0;margin:12px 0}
+.dots li{width:18px;height:18px;border-radius:50%}.seen{background:var(--atlas)}.hid{background:#fff;border:2px dashed #b4520a}
+.warn{background:#fdf3dc;border-left:3px solid #b4520a;padding:10px 12px}.ok{background:#e8f4ec;border-left:3px solid #1b7a43;padding:10px 12px}
+.sign{background:var(--atlas);color:#fff;border:0;padding:10px 16px;border-radius:6px;font:inherit;font-weight:600;cursor:pointer;margin-top:8px}
+.sign:disabled{opacity:.45;cursor:not-allowed}.note{font-size:13px;color:#4a5670}
+.bar{display:grid;grid-template-columns:150px 1fr 48px;gap:10px;align-items:center;margin:6px 0}
+.bar div{background:#e6e2d6;border-radius:4px;height:14px}.bar i{display:block;height:14px;border-radius:4px}.bar .a{background:#8b93a5}.bar .b{background:var(--atlas)}
+.bar b{font-family:'Geist Mono',monospace;font-size:13px;text-align:right}
+@media (max-width:560px){.bar{grid-template-columns:110px 1fr 40px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

@@ -1,0 +1,130 @@
+import Resolver from '@forge/resolver';
+import { GATE, DEFAULT_POLICY, REFUSAL, INELIGIBLE, coverageSentence, hiddenSentence, type Policy } from '@parc-ferme/engine';
+import { appPrincipal, kv, principal } from './adapters/forge';
+import { createTwg } from './adapters/twg';
+import queryKeys from './adapters/queryKeys.json';
+import { createPublisher, onConnectionChange } from './connector/publisher';
+import { Ledger } from './service/ledger';
+import { traceChange, TraceError, currentReachHash } from './service/tracer';
+import { signChange } from './service/sign';
+import { recheckAfterChange, validateGate } from './service/gate';
+import { DemoLoader } from './service/demo';
+import { evidenceBundle, releaseView } from './service/release';
+import { actExplain, actFind, actRelease, actSigners, actTrace } from './service/actions';
+import { BANNER_REST } from './copy';
+
+type Ctx = { accountId?: string; cloudId?: string; siteUrl?: string };
+const keys = queryKeys as Record<string, string>;
+const hasKeys = () => Object.keys(keys).length > 0;
+const deps = (ctx: Ctx) => {
+  const p = principal(ctx);
+  return { principal: p, kv, twg: hasKeys() ? createTwg(p, { keys }) : null };
+};
+const fail = (e: unknown) => {
+  if (e instanceof TraceError) return { error: e.code, message: e.message };
+  return { error: 'FAILED', message: e instanceof Error ? e.message : 'Something went wrong.' };
+};
+
+const resolver = new Resolver();
+
+resolver.define('trace', async ({ payload, context }: any) => {
+  try {
+    const d = deps(context); const ledger = new Ledger(kv);
+    const t = await traceChange(d, payload.key);
+    const sig = await ledger.getSignature(payload.key);
+    const state = !sig ? 'UNSIGNED' : sig.reachHash !== t.reachHash ? 'STALE' : 'SIGNED';
+    return {
+      analysis: t.analysis, reachHash: t.reachHash, truncated: t.truncated, notes: t.notes, state, signature: sig ?? null,
+      candidates: t.candidates, membershipSource: t.independence.membershipSource,
+      words: { coverage: coverageSentence(t.analysis.coverage), hidden: hiddenSentence(t.analysis.coverage) },
+      banner: t.analysis.view === 'REST' ? BANNER_REST : null, refusal: REFUSAL, ineligible: INELIGIBLE,
+    };
+  } catch (e) { return fail(e); }
+});
+
+resolver.define('state', async ({ payload, context }: any) => {
+  try {
+    const p = principal(context); const ledger = new Ledger(kv);
+    const sig = await ledger.getSignature(payload.key);
+    if (!sig) return { state: 'UNSIGNED', signature: null };
+    const fresh = await currentReachHash(p, kv, payload.key);
+    return { state: fresh === sig.reachHash ? 'SIGNED' : 'STALE', signature: sig };
+  } catch (e) { return fail(e); }
+});
+
+resolver.define('sign', async ({ payload, context }: any) => {
+  try {
+    const d = deps(context);
+    // The signer is the invocation context. Nothing in the payload can name another person.
+    return await signChange({ ...d, publisher: createPublisher(kv, context.siteUrl ?? '') }, payload.key, payload.expectedHash, payload.decisions ?? {});
+  } catch (e) { return fail(e); }
+});
+
+resolver.define('release', async ({ context }: any) => { try { return await releaseView(principal(context), kv); } catch (e) { return fail(e); } });
+resolver.define('bundle', async ({ payload, context }: any) => { try { return await evidenceBundle(principal(context), kv, payload.version); } catch (e) { return fail(e); } });
+
+resolver.define('policy.get', async () => new Ledger(kv).getPolicy());
+resolver.define('policy.set', async ({ payload }: any) => { await new Ledger(kv).setPolicy({ ...DEFAULT_POLICY, ...(payload.policy as Policy) }); return { ok: true }; });
+
+resolver.define('demo.load', async ({ payload, context }: any) => { try { return await new DemoLoader(principal(context), kv).load(payload.project); } catch (e) { return fail(e); } });
+resolver.define('demo.progress', async () => (await kv.get('demo:progress')) ?? null);
+resolver.define('demo.reset', async ({ context }: any) => { try { return await new DemoLoader(principal(context), kv).reset(); } catch (e) { return fail(e); } });
+
+resolver.define('setup.check', async ({ context }: any) => {
+  const p = principal(context);
+  const d = deps(context);
+  const out: Array<{ name: string; ok: boolean; detail: string }> = [];
+  out.push({ name: 'Teamwork Graph queries registered', ok: hasKeys(), detail: hasKeys() ? `${Object.keys(keys).length} registered` : 'Not registered. The panel uses the Jira and Confluence view and says so.' });
+  if (d.twg) {
+    for (const [n, fn] of [['Teamwork Graph reads Jira work items for you', () => d.twg!.trace('0')], ['Teamwork Graph teams', () => d.twg!.teams([context.accountId])]] as const) {
+      try { await fn(); out.push({ name: n, ok: true, detail: 'Answered.' }); } catch (e) { out.push({ name: n, ok: false, detail: `${(e as Error).message}. A missing scope returns an empty answer, so check the scopes in Atlassian Administration.` }); }
+    }
+  }
+  const conn = await kv.get('graph:connection');
+  out.push({ name: 'Connector connected', ok: !!conn, detail: conn ? 'Signed decisions are written to Teamwork Graph.' : 'Not connected. Signing still works. Connect it in Atlassian Administration, Connected apps.' });
+  const me = await p.user.jira('/rest/api/3/myself');
+  out.push({ name: 'Jira reachable as you', ok: me.status === 200, detail: `status ${me.status}` });
+  const cf = await p.app.confluence('/wiki/api/v2/spaces?limit=1');
+  out.push({ name: 'Confluence reachable as the app', ok: cf.status === 200, detail: cf.status === 200 ? 'Safety case pages can be created.' : 'Not installed. The restricted page moment is shown in the recorded replay only.' });
+  return { checks: out };
+});
+
+export const resolverHandler = resolver.getDefinitions();
+export { resolverHandler as resolver };
+
+// Workflow validator: the parc ferme gate. Runs as the app, from storage and a fresh reach.
+export async function validate(event: any) {
+  try { return await validateGate(appPrincipal({ accountId: event?.user?.accountId, cloudId: event?.context?.cloudId }), kv, event.issue.key); }
+  catch { return { result: false, errorMessage: GATE.changed }; }
+}
+
+// Trigger: marks signed changes stale when links or issues change.
+export async function onGraphChange(event: any) {
+  const keys: string[] = [];
+  if (event?.issue?.key) keys.push(event.issue.key);
+  for (const k of [event?.issueLink?.sourceIssueKey, event?.issueLink?.destinationIssueKey]) if (k) keys.push(k);
+  if (!keys.length && event?.issueLink) {
+    // Link events carry ids. Resolve them to keys with the app.
+    const p = appPrincipal({ cloudId: event.context?.cloudId });
+    for (const id of [event.issueLink.sourceIssueId, event.issueLink.destinationIssueId]) {
+      const r = await p.app.jira(`/rest/api/3/issue/${id}?fields=summary`); if (r.status === 200) keys.push(r.body.key);
+    }
+  }
+  if (!keys.length) return;
+  await recheckAfterChange(appPrincipal({ cloudId: event.context?.cloudId }), kv, [...new Set(keys)]);
+}
+
+export async function connection(req: any) { return onConnectionChange(kv, req); }
+
+// Rovo and MCP actions. Read only. The caller is the person asking.
+const act = (fn: (d: ReturnType<typeof deps>, payload: any) => Promise<unknown>) => async (payload: any, ctx: any) => {
+  try {
+    const c = ctx?.principal?.accountId ? { accountId: ctx.principal.accountId, cloudId: ctx.cloudId, siteUrl: ctx.siteUrl } : { accountId: ctx?.accountId, cloudId: ctx?.cloudId, siteUrl: ctx?.siteUrl };
+    return await fn(deps(c), payload ?? {});
+  } catch (e) { return fail(e); }
+};
+export const actTraceFn = act((d, p) => actTrace(d, String(p.key)));
+export const actFindFn = act((d, p) => actFind(d, String(p.query ?? '')));
+export const actExplainFn = act((d, p) => actExplain(d, String(p.key)));
+export const actSignersFn = act((d, p) => actSigners(d, String(p.key)));
+export const actReleaseFn = act((d, p) => actRelease(d, p.version ? String(p.version) : undefined));

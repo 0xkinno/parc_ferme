@@ -4,11 +4,17 @@
   "version": "0.1.0",
   "license": "MIT",
   "author": "0xkinno",
-  "engines": { "node": ">=22.23" },
-  "workspaces": ["engine", "measure"],
+  "engines": {
+    "node": ">=22.23"
+  },
+  "workspaces": [
+    "engine",
+    "app",
+    "measure"
+  ],
   "scripts": {
-    "test": "npm run test -w engine",
-    "typecheck": "npm run typecheck -w engine",
+    "test": "npm run test -w engine && npm run test -w app",
+    "typecheck": "npm run typecheck -w engine && npm run typecheck -w app",
     "check-copy": "node scripts/check-copy.mjs"
   },
   "devDependencies": {

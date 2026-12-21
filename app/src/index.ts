@@ -6,7 +6,7 @@ import { createTwg } from '@parc-ferme/core';
 import { runAsApp, runAsUser } from './adapters/twgRunner';
 import queryKeys from './adapters/queryKeys.json';
 import { createPublisher, onConnectionChange } from './connector/publisher';
-import { Ledger, traceChange, TraceError, currentReachHash } from '@parc-ferme/core';
+import { Ledger, traceChange, TraceError, currentReachHash, reachFrom } from '@parc-ferme/core';
 import { signChange } from './service/sign';
 import { recheckAfterChange, validateGate } from './service/gate';
 import { DemoLoader } from './service/demo';
@@ -186,6 +186,15 @@ export const opsHandler = async (req: { headers: Record<string, string[]>; body?
       if (b.action === 'recheck') return reply(200, { stale: await recheckAfterChange({ ...p, user: p.app }, kv, [b.key]) });
       if (b.action === 'release') return reply(200, await releaseView({ ...p, user: p.app }, kv));
       return reply(200, await evidenceBundle({ ...p, user: p.app }, kv, b.version));
+    } catch (e) { return reply(200, fail(e)); }
+  }
+  if (b.action === 'reach') {
+    // The app's own reach as plain nodes and edges. Used to record the public replay from real data.
+    const p = principal({ accountId: 'app', cloudId: b.cloudId, siteUrl: b.siteUrl });
+    try {
+      const r = await reachFrom(p.app, b.key, await new Ledger(kv).getPolicy());
+      if (!r) return reply(404, { error: 'NOT_FOUND' });
+      return reply(200, { changeKey: b.key, recordedAt: new Date().toISOString(), nodes: r.nodes, edges: r.edges, components: r.components });
     } catch (e) { return reply(200, fail(e)); }
   }
   if (b.action === 'diag') return reply(200, (await kv.get('diag:lastTrace')) ?? null);

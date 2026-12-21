@@ -1,0 +1,786 @@
+{
+ "changeKey": "PFD-111",
+ "recordedAt": "2026-12-21T19:54:48.977Z",
+ "nodes": [
+  {
+   "id": "issue/66510",
+   "kind": "change",
+   "key": "PFD-111",
+   "title": "safety: improve MISRA test coverage (#2274)",
+   "hop": 0
+  },
+  {
+   "id": "component/hyundai",
+   "kind": "component",
+   "key": "hyundai",
+   "title": "hyundai",
+   "hop": 1
+  },
+  {
+   "id": "code/github.com/commaai/opendbc/commit/bb742bd93ad683a7dfc2c0e993bc91f0899ffe23",
+   "kind": "code",
+   "key": "Commit bb742bd9",
+   "title": "Commit bb742bd9",
+   "hop": 1
+  },
+  {
+   "id": "page/3211265",
+   "kind": "page",
+   "key": "3211265",
+   "title": "Safety case: the driver can retake control",
+   "hop": 1
+  },
+  {
+   "id": "page/2883637",
+   "kind": "page",
+   "key": "2883637",
+   "title": "Safety case: actuators stay within limits",
+   "hop": 1
+  },
+  {
+   "id": "page/3178501",
+   "kind": "page",
+   "key": "3178501",
+   "title": "Hazard analysis, lateral control (held by the vehicle maker)",
+   "hop": 1
+  },
+  {
+   "id": "issue/66476",
+   "kind": "requirement",
+   "key": "PFD-77",
+   "title": "TSR-08: Hyundai safety mode enforces the message and limit checks for its steering and acceleration commands.",
+   "asil": "C",
+   "hop": 1
+  },
+  {
+   "id": "issue/66491",
+   "kind": "verification",
+   "key": "PFD-92",
+   "title": "VER-test_hyundai: Safety test: test_hyundai.py",
+   "hop": 2
+  },
+  {
+   "id": "issue/66490",
+   "kind": "verification",
+   "key": "PFD-91",
+   "title": "VER-hyundai_common: Safety test: hyundai_common.py",
+   "hop": 2
+  },
+  {
+   "id": "issue/66492",
+   "kind": "verification",
+   "key": "PFD-93",
+   "title": "VER-test_hyundai_canfd: Safety test: test_hyundai_canfd.py",
+   "hop": 2
+  },
+  {
+   "id": "issue/66506",
+   "kind": "verification",
+   "key": "PFD-107",
+   "title": "VER-common: Safety test: common.py",
+   "hop": 2
+  },
+  {
+   "id": "component/core",
+   "kind": "component",
+   "key": "core",
+   "title": "core",
+   "hop": 3
+  },
+  {
+   "id": "issue/66507",
+   "kind": "verification",
+   "key": "PFD-108",
+   "title": "VER-test_globals: Safety test: test_globals.py",
+   "hop": 2
+  },
+  {
+   "id": "issue/66508",
+   "kind": "change",
+   "key": "PFD-109",
+   "title": "Hyundai: fix recent enable button press regression (#2262)",
+   "hop": 2
+  },
+  {
+   "id": "issue/66511",
+   "kind": "change",
+   "key": "PFD-112",
+   "title": "HKG: Add FW for 2018 Hyundai Ioniq Hybrid (#2123)",
+   "hop": 2
+  },
+  {
+   "id": "issue/66520",
+   "kind": "change",
+   "key": "PFD-121",
+   "title": "Kia Optima Hybrid 2019: add new FW (#3038)",
+   "hop": 2
+  },
+  {
+   "id": "issue/66523",
+   "kind": "change",
+   "key": "PFD-124",
+   "title": "HKG: add 2019 Ioniq Electric RHD fingerprints (#3152)",
+   "hop": 2
+  },
+  {
+   "id": "code/github.com/commaai/opendbc/commit/0af0d464df30daa4c78f5349c958ba584370ef80",
+   "kind": "code",
+   "key": "Commit 0af0d464",
+   "title": "Commit 0af0d464",
+   "hop": 3
+  },
+  {
+   "id": "code/github.com/commaai/opendbc/commit/0bb9b28f60622374eba61f950f8b0736286bd863",
+   "kind": "code",
+   "key": "Commit 0bb9b28f",
+   "title": "Commit 0bb9b28f",
+   "hop": 3
+  },
+  {
+   "id": "code/github.com/commaai/opendbc/commit/52236c167d8b12a2763585d0e32092acd7b0afc9",
+   "kind": "code",
+   "key": "Commit 52236c16",
+   "title": "Commit 52236c16",
+   "hop": 3
+  },
+  {
+   "id": "code/github.com/commaai/opendbc/commit/8b4b2f5d9d2aa49d53682e25044145d1c40ed70a",
+   "kind": "code",
+   "key": "Commit 8b4b2f5d",
+   "title": "Commit 8b4b2f5d",
+   "hop": 3
+  },
+  {
+   "id": "issue/66469",
+   "kind": "requirement",
+   "key": "PFD-70",
+   "title": "TSR-01: Steering torque commands are checked against the brand limits before they are sent.",
+   "asil": "D",
+   "hop": 3
+  },
+  {
+   "id": "issue/66470",
+   "kind": "requirement",
+   "key": "PFD-71",
+   "title": "TSR-02: Steering torque may not change faster than the real time rate limit.",
+   "asil": "D",
+   "hop": 3
+  },
+  {
+   "id": "issue/66471",
+   "kind": "requirement",
+   "key": "PFD-72",
+   "title": "TSR-03: Longitudinal acceleration commands stay within the brand min and max.",
+   "asil": "C",
+   "hop": 3
+  },
+  {
+   "id": "issue/66472",
+   "kind": "requirement",
+   "key": "PFD-73",
+   "title": "TSR-04: Steering commands back off when the driver applies torque to the wheel.",
+   "asil": "C",
+   "hop": 3
+  },
+  {
+   "id": "issue/66473",
+   "kind": "requirement",
+   "key": "PFD-74",
+   "title": "TSR-05: Pressing the brake disengages the system.",
+   "asil": "D",
+   "hop": 3
+  },
+  {
+   "id": "issue/66474",
+   "kind": "requirement",
+   "key": "PFD-75",
+   "title": "TSR-06: Pressing a steering disengage input disengages the system.",
+   "asil": "D",
+   "hop": 3
+  },
+  {
+   "id": "issue/66475",
+   "kind": "requirement",
+   "key": "PFD-76",
+   "title": "TSR-07: Toyota safety mode enforces the message and limit checks for its steering and acceleration commands.",
+   "asil": "D",
+   "hop": 3
+  },
+  {
+   "id": "component/toyota",
+   "kind": "component",
+   "key": "toyota",
+   "title": "toyota",
+   "hop": 4
+  },
+  {
+   "id": "issue/66477",
+   "kind": "requirement",
+   "key": "PFD-78",
+   "title": "TSR-09: Ford safety mode enforces the message and limit checks for its steering and acceleration commands.",
+   "asil": "C",
+   "hop": 3
+  },
+  {
+   "id": "component/ford",
+   "kind": "component",
+   "key": "ford",
+   "title": "ford",
+   "hop": 4
+  },
+  {
+   "id": "issue/66478",
+   "kind": "requirement",
+   "key": "PFD-79",
+   "title": "TSR-10: Gm safety mode enforces the message and limit checks for its steering and acceleration commands.",
+   "asil": "B",
+   "hop": 3
+  },
+  {
+   "id": "component/gm",
+   "kind": "component",
+   "key": "gm",
+   "title": "gm",
+   "hop": 4
+  },
+  {
+   "id": "issue/66479",
+   "kind": "requirement",
+   "key": "PFD-80",
+   "title": "TSR-11: Honda safety mode enforces the message and limit checks for its steering and acceleration commands.",
+   "asil": "B",
+   "hop": 3
+  },
+  {
+   "id": "component/honda",
+   "kind": "component",
+   "key": "honda",
+   "title": "honda",
+   "hop": 4
+  },
+  {
+   "id": "issue/66480",
+   "kind": "requirement",
+   "key": "PFD-81",
+   "title": "TSR-12: Subaru safety mode enforces the message and limit checks for its steering and acceleration commands.",
+   "asil": "A",
+   "hop": 3
+  },
+  {
+   "id": "component/subaru",
+   "kind": "component",
+   "key": "subaru",
+   "title": "subaru",
+   "hop": 4
+  }
+ ],
+ "edges": [
+  {
+   "from": "issue/66510",
+   "to": "component/hyundai",
+   "rel": "part_of",
+   "via": "jira"
+  },
+  {
+   "from": "issue/66510",
+   "to": "code/github.com/commaai/opendbc/commit/bb742bd93ad683a7dfc2c0e993bc91f0899ffe23",
+   "rel": "remote_link",
+   "via": "jira"
+  },
+  {
+   "from": "issue/66510",
+   "to": "page/3211265",
+   "rel": "documents",
+   "via": "confluence"
+  },
+  {
+   "from": "issue/66510",
+   "to": "page/2883637",
+   "rel": "documents",
+   "via": "confluence"
+  },
+  {
+   "from": "issue/66510",
+   "to": "page/3178501",
+   "rel": "documents",
+   "via": "confluence"
+  },
+  {
+   "from": "issue/66476",
+   "to": "component/hyundai",
+   "rel": "part_of",
+   "via": "jira"
+  },
+  {
+   "from": "issue/66510",
+   "to": "issue/66476",
+   "rel": "Implements",
+   "via": "jira"
+  },
+  {
+   "from": "issue/66491",
+   "to": "component/hyundai",
+   "rel": "part_of",
+   "via": "jira"
+  },
+  {
+   "from": "issue/66476",
+   "to": "issue/66491",
+   "rel": "Verifies",
+   "via": "jira"
+  },
+  {
+   "from": "issue/66490",
+   "to": "component/hyundai",
+   "rel": "part_of",
+   "via": "jira"
+  },
+  {
+   "from": "issue/66476",
+   "to": "issue/66490",
+   "rel": "Verifies",
+   "via": "jira"
+  },
+  {
+   "from": "issue/66492",
+   "to": "component/hyundai",
+   "rel": "part_of",
+   "via": "jira"
+  },
+  {
+   "from": "issue/66476",
+   "to": "issue/66492",
+   "rel": "Verifies",
+   "via": "jira"
+  },
+  {
+   "from": "issue/66506",
+   "to": "component/core",
+   "rel": "part_of",
+   "via": "jira"
+  },
+  {
+   "from": "issue/66476",
+   "to": "issue/66506",
+   "rel": "Verifies",
+   "via": "jira"
+  },
+  {
+   "from": "issue/66507",
+   "to": "component/core",
+   "rel": "part_of",
+   "via": "jira"
+  },
+  {
+   "from": "issue/66476",
+   "to": "issue/66507",
+   "rel": "Verifies",
+   "via": "jira"
+  },
+  {
+   "from": "issue/66508",
+   "to": "component/hyundai",
+   "rel": "part_of",
+   "via": "jira"
+  },
+  {
+   "from": "issue/66476",
+   "to": "issue/66508",
+   "rel": "Implements",
+   "via": "jira"
+  },
+  {
+   "from": "issue/66476",
+   "to": "issue/66510",
+   "rel": "Implements",
+   "via": "jira"
+  },
+  {
+   "from": "issue/66511",
+   "to": "component/hyundai",
+   "rel": "part_of",
+   "via": "jira"
+  },
+  {
+   "from": "issue/66476",
+   "to": "issue/66511",
+   "rel": "Implements",
+   "via": "jira"
+  },
+  {
+   "from": "issue/66520",
+   "to": "component/hyundai",
+   "rel": "part_of",
+   "via": "jira"
+  },
+  {
+   "from": "issue/66476",
+   "to": "issue/66520",
+   "rel": "Implements",
+   "via": "jira"
+  },
+  {
+   "from": "issue/66523",
+   "to": "component/hyundai",
+   "rel": "part_of",
+   "via": "jira"
+  },
+  {
+   "from": "issue/66476",
+   "to": "issue/66523",
+   "rel": "Implements",
+   "via": "jira"
+  },
+  {
+   "from": "issue/66508",
+   "to": "code/github.com/commaai/opendbc/commit/0af0d464df30daa4c78f5349c958ba584370ef80",
+   "rel": "remote_link",
+   "via": "jira"
+  },
+  {
+   "from": "issue/66511",
+   "to": "code/github.com/commaai/opendbc/commit/0bb9b28f60622374eba61f950f8b0736286bd863",
+   "rel": "remote_link",
+   "via": "jira"
+  },
+  {
+   "from": "issue/66520",
+   "to": "code/github.com/commaai/opendbc/commit/52236c167d8b12a2763585d0e32092acd7b0afc9",
+   "rel": "remote_link",
+   "via": "jira"
+  },
+  {
+   "from": "issue/66523",
+   "to": "code/github.com/commaai/opendbc/commit/8b4b2f5d9d2aa49d53682e25044145d1c40ed70a",
+   "rel": "remote_link",
+   "via": "jira"
+  },
+  {
+   "from": "issue/66491",
+   "to": "issue/66469",
+   "rel": "Verifies",
+   "via": "jira"
+  },
+  {
+   "from": "issue/66491",
+   "to": "issue/66470",
+   "rel": "Verifies",
+   "via": "jira"
+  },
+  {
+   "from": "issue/66491",
+   "to": "issue/66471",
+   "rel": "Verifies",
+   "via": "jira"
+  },
+  {
+   "from": "issue/66491",
+   "to": "issue/66472",
+   "rel": "Verifies",
+   "via": "jira"
+  },
+  {
+   "from": "issue/66491",
+   "to": "issue/66473",
+   "rel": "Verifies",
+   "via": "jira"
+  },
+  {
+   "from": "issue/66491",
+   "to": "issue/66474",
+   "rel": "Verifies",
+   "via": "jira"
+  },
+  {
+   "from": "issue/66491",
+   "to": "issue/66476",
+   "rel": "Verifies",
+   "via": "jira"
+  },
+  {
+   "from": "issue/66490",
+   "to": "issue/66469",
+   "rel": "Verifies",
+   "via": "jira"
+  },
+  {
+   "from": "issue/66490",
+   "to": "issue/66470",
+   "rel": "Verifies",
+   "via": "jira"
+  },
+  {
+   "from": "issue/66490",
+   "to": "issue/66471",
+   "rel": "Verifies",
+   "via": "jira"
+  },
+  {
+   "from": "issue/66490",
+   "to": "issue/66472",
+   "rel": "Verifies",
+   "via": "jira"
+  },
+  {
+   "from": "issue/66490",
+   "to": "issue/66473",
+   "rel": "Verifies",
+   "via": "jira"
+  },
+  {
+   "from": "issue/66490",
+   "to": "issue/66474",
+   "rel": "Verifies",
+   "via": "jira"
+  },
+  {
+   "from": "issue/66490",
+   "to": "issue/66476",
+   "rel": "Verifies",
+   "via": "jira"
+  },
+  {
+   "from": "issue/66492",
+   "to": "issue/66469",
+   "rel": "Verifies",
+   "via": "jira"
+  },
+  {
+   "from": "issue/66492",
+   "to": "issue/66470",
+   "rel": "Verifies",
+   "via": "jira"
+  },
+  {
+   "from": "issue/66492",
+   "to": "issue/66471",
+   "rel": "Verifies",
+   "via": "jira"
+  },
+  {
+   "from": "issue/66492",
+   "to": "issue/66472",
+   "rel": "Verifies",
+   "via": "jira"
+  },
+  {
+   "from": "issue/66492",
+   "to": "issue/66473",
+   "rel": "Verifies",
+   "via": "jira"
+  },
+  {
+   "from": "issue/66492",
+   "to": "issue/66474",
+   "rel": "Verifies",
+   "via": "jira"
+  },
+  {
+   "from": "issue/66492",
+   "to": "issue/66476",
+   "rel": "Verifies",
+   "via": "jira"
+  },
+  {
+   "from": "issue/66506",
+   "to": "issue/66469",
+   "rel": "Verifies",
+   "via": "jira"
+  },
+  {
+   "from": "issue/66506",
+   "to": "issue/66470",
+   "rel": "Verifies",
+   "via": "jira"
+  },
+  {
+   "from": "issue/66506",
+   "to": "issue/66471",
+   "rel": "Verifies",
+   "via": "jira"
+  },
+  {
+   "from": "issue/66506",
+   "to": "issue/66472",
+   "rel": "Verifies",
+   "via": "jira"
+  },
+  {
+   "from": "issue/66506",
+   "to": "issue/66473",
+   "rel": "Verifies",
+   "via": "jira"
+  },
+  {
+   "from": "issue/66506",
+   "to": "issue/66474",
+   "rel": "Verifies",
+   "via": "jira"
+  },
+  {
+   "from": "issue/66475",
+   "to": "component/toyota",
+   "rel": "part_of",
+   "via": "jira"
+  },
+  {
+   "from": "issue/66506",
+   "to": "issue/66475",
+   "rel": "Verifies",
+   "via": "jira"
+  },
+  {
+   "from": "issue/66506",
+   "to": "issue/66476",
+   "rel": "Verifies",
+   "via": "jira"
+  },
+  {
+   "from": "issue/66477",
+   "to": "component/ford",
+   "rel": "part_of",
+   "via": "jira"
+  },
+  {
+   "from": "issue/66506",
+   "to": "issue/66477",
+   "rel": "Verifies",
+   "via": "jira"
+  },
+  {
+   "from": "issue/66478",
+   "to": "component/gm",
+   "rel": "part_of",
+   "via": "jira"
+  },
+  {
+   "from": "issue/66506",
+   "to": "issue/66478",
+   "rel": "Verifies",
+   "via": "jira"
+  },
+  {
+   "from": "issue/66479",
+   "to": "component/honda",
+   "rel": "part_of",
+   "via": "jira"
+  },
+  {
+   "from": "issue/66506",
+   "to": "issue/66479",
+   "rel": "Verifies",
+   "via": "jira"
+  },
+  {
+   "from": "issue/66480",
+   "to": "component/subaru",
+   "rel": "part_of",
+   "via": "jira"
+  },
+  {
+   "from": "issue/66506",
+   "to": "issue/66480",
+   "rel": "Verifies",
+   "via": "jira"
+  },
+  {
+   "from": "issue/66507",
+   "to": "issue/66469",
+   "rel": "Verifies",
+   "via": "jira"
+  },
+  {
+   "from": "issue/66507",
+   "to": "issue/66470",
+   "rel": "Verifies",
+   "via": "jira"
+  },
+  {
+   "from": "issue/66507",
+   "to": "issue/66471",
+   "rel": "Verifies",
+   "via": "jira"
+  },
+  {
+   "from": "issue/66507",
+   "to": "issue/66472",
+   "rel": "Verifies",
+   "via": "jira"
+  },
+  {
+   "from": "issue/66507",
+   "to": "issue/66473",
+   "rel": "Verifies",
+   "via": "jira"
+  },
+  {
+   "from": "issue/66507",
+   "to": "issue/66474",
+   "rel": "Verifies",
+   "via": "jira"
+  },
+  {
+   "from": "issue/66507",
+   "to": "issue/66475",
+   "rel": "Verifies",
+   "via": "jira"
+  },
+  {
+   "from": "issue/66507",
+   "to": "issue/66476",
+   "rel": "Verifies",
+   "via": "jira"
+  },
+  {
+   "from": "issue/66507",
+   "to": "issue/66477",
+   "rel": "Verifies",
+   "via": "jira"
+  },
+  {
+   "from": "issue/66507",
+   "to": "issue/66478",
+   "rel": "Verifies",
+   "via": "jira"
+  },
+  {
+   "from": "issue/66507",
+   "to": "issue/66479",
+   "rel": "Verifies",
+   "via": "jira"
+  },
+  {
+   "from": "issue/66507",
+   "to": "issue/66480",
+   "rel": "Verifies",
+   "via": "jira"
+  },
+  {
+   "from": "issue/66508",
+   "to": "issue/66476",
+   "rel": "Implements",
+   "via": "jira"
+  },
+  {
+   "from": "issue/66511",
+   "to": "issue/66476",
+   "rel": "Implements",
+   "via": "jira"
+  },
+  {
+   "from": "issue/66520",
+   "to": "issue/66476",
+   "rel": "Implements",
+   "via": "jira"
+  },
+  {
+   "from": "issue/66523",
+   "to": "issue/66476",
+   "rel": "Implements",
+   "via": "jira"
+  }
+ ],
+ "components": [
+  "hyundai"
+ ]
+}

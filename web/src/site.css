@@ -28,3 +28,17 @@ main{max-width:760px}
 .bar b{font-family:'Geist Mono',monospace;font-size:13px;text-align:right}
 @media (max-width:560px){.bar{grid-template-columns:110px 1fr 40px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.top nav{display:flex;gap:20px}.top nav a{margin:0}
+.caps .cap{display:inline-block;padding:8px 14px;border-radius:10px;text-decoration:none;font-weight:600}.cap.primary{background:var(--atlas);color:#fff}
+.hero{position:relative;padding:4vh 0 2vh}.hero h1{font-size:clamp(44px,7vw,84px)}
+.heroart{position:absolute;inset:0;width:100%;height:100%;opacity:.28;z-index:-1;pointer-events:none}
+.nums{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0}.nums div{border-top:1px solid var(--rule);padding-top:12px}
+.nums b{display:block;font-family:'Instrument Serif',serif;font-weight:400;font-size:54px;line-height:1}.nums span{display:block;margin:6px 0}
+.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:16px 0}
+.glow{position:relative;background:#fff;border:1px solid var(--rule);border-radius:12px;padding:18px;overflow:hidden;--x:50%;--y:50%}
+.glow::before{content:'';position:absolute;inset:0;background:radial-gradient(240px circle at var(--x) var(--y),rgba(56,198,232,.22),transparent 60%);pointer-events:none}
+.glow h3{font-family:'Instrument Serif',serif;font-weight:400;font-size:24px;margin:0 0 6px}
+.prim{padding-left:1.1em}.prim li{margin:8px 0}
+.mono{font-family:'Geist Mono',monospace;font-size:12px;color:#4a5670;word-break:break-all}
+section{margin:40px 0}
+@media (max-width:640px){.trio,.nums{grid-template-columns:1fr}.top{flex-wrap:wrap;gap:8px}}

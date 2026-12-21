@@ -1,5 +1,5 @@
 app:
-  id: ari:cloud:ecosystem::app/00000000-0000-0000-0000-000000000000   # replaced by `forge register`
+  id: ari:cloud:ecosystem::app/917c9727-4e5e-4668-81e5-e76a0d993952
   runtime:
     name: nodejs24.x
 
@@ -31,12 +31,14 @@ modules:
   jira:workflowValidator:
     - key: pf-gate
       name: Parc fermé gate
-      description: Holds a change until its impact analysis is signed by an eligible engineer and the graph has not changed since.
+      description: Holds a change until its impact analysis is signed by an eligible
+        engineer and the graph has not changed since.
       function: validate
   jira:customField:
     - key: pf-safety-impact
       name: Safety impact
-      description: Highest ASIL the change reaches and the state of its impact analysis. Set by Parc Fermé.
+      description: Highest ASIL the change reaches and the state of its impact
+        analysis. Set by Parc Fermé.
       type: string
       readOnly: true
   jira:entityProperty:
@@ -78,7 +80,8 @@ modules:
   rovo:agent:
     - key: steward
       name: Steward
-      description: Answers questions about safety change impact analyses, traces and signatures in Jira.
+      description: Answers questions about safety change impact analyses, traces and
+        signatures in Jira.
       icon: resource:icons;steward.svg
       prompt: resource:prompts;steward.txt
       conversationStarters:
@@ -96,7 +99,9 @@ modules:
       name: Trace a change
       function: actTrace
       actionVerb: GET
-      description: Traces a change request through Teamwork Graph as the person asking and returns its reach, what that person can and cannot see, and the draft analysis.
+      description: Traces a change request through Teamwork Graph as the person asking
+        and returns its reach, what that person can and cannot see, and the
+        draft analysis.
       inputs:
         key:
           title: Work item key
@@ -107,7 +112,8 @@ modules:
       name: Find changes
       function: actFind
       actionVerb: GET
-      description: Finds change requests by text or component and returns whether each has a signed impact analysis.
+      description: Finds change requests by text or component and returns whether each
+        has a signed impact analysis.
       inputs:
         query:
           title: Search text
@@ -118,7 +124,8 @@ modules:
       name: Explain a signature
       function: actExplain
       actionVerb: GET
-      description: Says who signed a change's impact analysis, when, and whether the change reaches different items since.
+      description: Says who signed a change's impact analysis, when, and whether the
+        change reaches different items since.
       inputs:
         key:
           title: Work item key
@@ -129,7 +136,8 @@ modules:
       name: Who may sign
       function: actSigners
       actionVerb: GET
-      description: Lists who may sign the impact analysis under its independence level and why others may not.
+      description: Lists who may sign the impact analysis under its independence level
+        and why others may not.
       inputs:
         key:
           title: Work item key
@@ -140,7 +148,8 @@ modules:
       name: Release effect
       function: actRelease
       actionVerb: GET
-      description: Summarises a release version, its changes, how many are unsigned, and which regulation tags it touches.
+      description: Summarises a release version, its changes, how many are unsigned,
+        and which regulation tags it touches.
       inputs:
         version:
           title: Version
@@ -170,7 +179,9 @@ modules:
   rovo:agentConnector:
     - key: scrutineer
       name: Scrutineer
-      description: Assign it a change request. It traces everything the change touches, drafts the ISO 26262 impact analysis and hands it to an engineer who may sign.
+      description: Assign it a change request. It traces everything the change
+        touches, drafts the ISO 26262 impact analysis and hands it to an
+        engineer who may sign.
       icon: resource:icons;scrutineer.svg
       productContexts:
         - jira

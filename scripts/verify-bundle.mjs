@@ -29,6 +29,11 @@ for (const { analysis, signature } of bundles) {
   if (h !== analysis.snapshotHash) problems.push('analysis does not match its own hash');
   if (signature.snapshotHash !== h) problems.push('signature was made over a different analysis');
   if (signature.changeKey !== analysis.changeKey) problems.push('signature belongs to a different change');
+  const order = ['QM', 'A', 'B', 'C', 'D'];
+  const top = analysis.nodes.filter(n => n.kind === 'requirement' && n.asil && n.visibility !== 'HIDDEN_FROM_YOU').map(n => n.asil).sort((x, y) => order.indexOf(y) - order.indexOf(x))[0] ?? 'QM';
+  if (top !== analysis.asilMax) problems.push(`highest ASIL is ${top}, the record says ${analysis.asilMax}`);
+  const need = { QM: 'I0', A: 'I1', B: 'I1', C: 'I2', D: 'I3' }[top];
+  if (analysis.independenceRequired !== need) problems.push(`independence required is ${need}, the record says ${analysis.independenceRequired}`);
   if (!analysis.coverage.complete) problems.push('signed while items were hidden from the signer');
   if (signature.signedBy !== analysis.tracedFor) problems.push('signer is not the person the analysis was traced for');
   console.log(`${problems.length ? 'FAIL' : 'OK  '} ${analysis.changeKey} ${h.slice(0, 12)}${problems.length ? '  ' + problems.join('; ') : ''}`);

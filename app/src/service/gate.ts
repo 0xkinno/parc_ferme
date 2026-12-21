@@ -30,6 +30,8 @@ export async function recheckAfterChange(p: Principal, kv: KV, eventKeys: string
     const stored = await ledger.getSignature(key);
     const fresh = await currentReachHash(p, kv, key);
     if (stored && fresh !== null && fresh !== stored.reachHash) { stale.push(key); await mirror(p, ledger, key, 'STALE'); }
+    // A change that was marked stale and is back to what was signed is current again.
+    else if (stored && fresh === stored.reachHash && (await ledger.getState(key)) === 'STALE') await mirror(p, ledger, key, 'SIGNED');
   }
   return stale.sort();
 }

@@ -177,6 +177,15 @@ export const opsHandler = async (req: { headers: Record<string, string[]>; body?
       return reply(200, { key: b.key, nodes: a.nodes.length, byKind: a.nodes.reduce((m: Record<string, number>, n) => ({ ...m, [n.kind]: (m[n.kind] ?? 0) + 1 }), {}), items: a.items.length, asilMax: a.asilMax, independence: a.independenceRequired, eligible: a.eligibleSigners.length, coverage: a.coverage, view: a.view, notes: t.notes, truncated: t.truncated, ms: wall, calls: stats });
     } catch (e) { return reply(200, fail(e)); }
   }
+  if (b.action === 'gate' || b.action === 'recheck' || b.action === 'release' || b.action === 'bundle') {
+    const p = principal({ accountId: 'app', cloudId: b.cloudId, siteUrl: b.siteUrl });
+    try {
+      if (b.action === 'gate') return reply(200, await validateGate(p, kv, b.key));
+      if (b.action === 'recheck') return reply(200, { stale: await recheckAfterChange({ ...p, user: p.app }, kv, [b.key]) });
+      if (b.action === 'release') return reply(200, await releaseView({ ...p, user: p.app }, kv));
+      return reply(200, await evidenceBundle({ ...p, user: p.app }, kv, b.version));
+    } catch (e) { return reply(200, fail(e)); }
+  }
   if (b.action === 'diag') return reply(200, (await kv.get('diag:lastTrace')) ?? null);
   if (b.action === 'twg') {
     const { QUERIES } = await import('@parc-ferme/core');

@@ -10,11 +10,14 @@ One row per primitive. "Observed" means seen working on the development site. No
 | Scrutineer assign, draft, comment, route | Observed on `PFD-111` (Vercel remote, A2A, system token) |
 | Teamwork Graph reads as the signer | Partly observed: remote links, pages and commits return; issue links return no rows on this site, so the Jira view fills the gap and the panel says so |
 | Teamwork Graph teams | Answers empty on this site; Jira groups are used and the panel says so |
-| Sign flow, Gate, staleness trigger | Built and tested, not yet observed live |
-| Evidence bundle and offline verifier | Built and tested, not yet observed live |
+| Sign flow | Observed: owner signed PFD-111, the record and the Signed box show, 10 re-verification tasks were filed |
+| Gate | Observed through the operator trigger: refuses an unsigned change, passes the signed one, refuses again when a new item is linked, passes once it is unlinked |
+| Staleness check | Observed: linking a new item marked PFD-111 stale, removing it restored SIGNED |
+| Evidence bundle and offline verifier | Observed: the live bundle for OTA 2027.1 verifies offline; a bundle with the highest ASIL edited fails |
 | Connector push of signed decisions | Built, connector not yet connected in admin |
 | Rovo actions, Steward, MCP | Declared in the manifest, not yet observed |
-| Production deploy and second-site install | Not done |
+| Production deploy | Deployed to the production environment. Second-site install from the sharing link: not done |
+| Landing page | Live, axe 0 violations, no horizontal overflow at 390 and 1280 px |
 
 ## Design decisions from the probe
 

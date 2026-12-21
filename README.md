@@ -91,7 +91,7 @@ The trace names half as many files for slightly lower recall, and finds 25 commi
 | Design | [docs/DESIGN.md](docs/DESIGN.md), the landing and the Jira panel |
 | Potential impact | The problem section above and [docs/PROOF.md](docs/PROOF.md) |
 | Quality of the idea | Agents decide what to do, code decides what is true; see How it works |
-| Evidence | [docs/EVIDENCE.md](docs/EVIDENCE.md), [docs/TIMINGS.md](docs/TIMINGS.md), [docs/ABSORB.md](docs/ABSORB.md) |
+| Evidence | [docs/EVIDENCE.md](docs/EVIDENCE.md), [docs/TIMINGS.md](docs/TIMINGS.md) |
 
 ## Run it, deploy it
 

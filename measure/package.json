@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "map": "tsx map.ts",
-    "opendbc": "tsx opendbc.ts"
+    "opendbc": "tsx opendbc.ts",
+    "demo": "tsx build-demo.ts"
   },
   "devDependencies": { "tsx": "^4.19.0", "@types/node": "^22.0.0" }
 }

@@ -1,0 +1,1049 @@
+{
+  "generatedBy": "measure/build-demo.ts",
+  "source": {
+    "repo": "commaai/opendbc",
+    "pinnedEnd": "8ce7a970bc461da138aa5e54239afcfd02d5b4ca",
+    "safetyStatement": "https://github.com/commaai/openpilot/blob/master/docs/SAFETY.md",
+    "licence": "MIT"
+  },
+  "versions": [
+    "OTA 2027.1",
+    "OTA 2027.2"
+  ],
+  "components": [
+    {
+      "name": "body",
+      "carDir": "opendbc/car/body",
+      "modes": [
+        "opendbc/safety/modes/body.h"
+      ],
+      "tags": []
+    },
+    {
+      "name": "byd",
+      "carDir": "opendbc/car/byd",
+      "modes": [
+        "opendbc/safety/modes/byd.h"
+      ],
+      "tags": []
+    },
+    {
+      "name": "chrysler",
+      "carDir": "opendbc/car/chrysler",
+      "modes": [
+        "opendbc/safety/modes/chrysler.h",
+        "opendbc/safety/modes/chrysler_common.h",
+        "opendbc/safety/modes/chrysler_cusw.h"
+      ],
+      "tags": []
+    },
+    {
+      "name": "ford",
+      "carDir": "opendbc/car/ford",
+      "modes": [
+        "opendbc/safety/modes/ford.h"
+      ],
+      "tags": []
+    },
+    {
+      "name": "gm",
+      "carDir": "opendbc/car/gm",
+      "modes": [
+        "opendbc/safety/modes/gm.h"
+      ],
+      "tags": []
+    },
+    {
+      "name": "honda",
+      "carDir": "opendbc/car/honda",
+      "modes": [
+        "opendbc/safety/modes/honda.h"
+      ],
+      "tags": []
+    },
+    {
+      "name": "hyundai",
+      "carDir": "opendbc/car/hyundai",
+      "modes": [
+        "opendbc/safety/modes/hyundai.h",
+        "opendbc/safety/modes/hyundai_canfd.h",
+        "opendbc/safety/modes/hyundai_common.h"
+      ],
+      "tags": [
+        "UN R79"
+      ]
+    },
+    {
+      "name": "mazda",
+      "carDir": "opendbc/car/mazda",
+      "modes": [
+        "opendbc/safety/modes/mazda.h"
+      ],
+      "tags": []
+    },
+    {
+      "name": "mg",
+      "carDir": "opendbc/car/mg",
+      "modes": [
+        "opendbc/safety/modes/mg.h"
+      ],
+      "tags": []
+    },
+    {
+      "name": "nissan",
+      "carDir": "opendbc/car/nissan",
+      "modes": [
+        "opendbc/safety/modes/nissan.h"
+      ],
+      "tags": []
+    },
+    {
+      "name": "psa",
+      "carDir": "opendbc/car/psa",
+      "modes": [
+        "opendbc/safety/modes/psa.h"
+      ],
+      "tags": []
+    },
+    {
+      "name": "rivian",
+      "carDir": "opendbc/car/rivian",
+      "modes": [
+        "opendbc/safety/modes/rivian.h"
+      ],
+      "tags": []
+    },
+    {
+      "name": "subaru",
+      "carDir": "opendbc/car/subaru",
+      "modes": [
+        "opendbc/safety/modes/subaru.h",
+        "opendbc/safety/modes/subaru_preglobal.h"
+      ],
+      "tags": []
+    },
+    {
+      "name": "tesla",
+      "carDir": "opendbc/car/tesla",
+      "modes": [
+        "opendbc/safety/modes/tesla.h"
+      ],
+      "tags": []
+    },
+    {
+      "name": "toyota",
+      "carDir": "opendbc/car/toyota",
+      "modes": [
+        "opendbc/safety/modes/toyota.h"
+      ],
+      "tags": [
+        "UN R79"
+      ]
+    },
+    {
+      "name": "volkswagen",
+      "carDir": "opendbc/car/volkswagen",
+      "modes": [
+        "opendbc/safety/modes/volkswagen_common.h",
+        "opendbc/safety/modes/volkswagen_meb.h",
+        "opendbc/safety/modes/volkswagen_mlb.h",
+        "opendbc/safety/modes/volkswagen_mqb.h",
+        "opendbc/safety/modes/volkswagen_pq.h"
+      ],
+      "tags": []
+    }
+  ],
+  "goals": [
+    {
+      "id": "SG-1",
+      "summary": "The driver can always retake control at once, by braking or cancelling.",
+      "asil": "D",
+      "source": "https://github.com/commaai/openpilot/blob/master/docs/SAFETY.md"
+    },
+    {
+      "id": "SG-2",
+      "summary": "The vehicle does not change trajectory too quickly for the driver to react. Actuators stay within limits.",
+      "asil": "D",
+      "source": "https://github.com/commaai/openpilot/blob/master/docs/SAFETY.md"
+    }
+  ],
+  "tsrs": [
+    {
+      "id": "TSR-01",
+      "goal": "SG-2",
+      "summary": "Steering torque commands are checked against the brand limits before they are sent.",
+      "asil": "D",
+      "file": "opendbc/safety/lateral.h",
+      "line": 73,
+      "families": "ALL",
+      "url": "https://github.com/commaai/opendbc/blob/8ce7a970bc461da138aa5e54239afcfd02d5b4ca/opendbc/safety/lateral.h#L73"
+    },
+    {
+      "id": "TSR-02",
+      "goal": "SG-2",
+      "summary": "Steering torque may not change faster than the real time rate limit.",
+      "asil": "D",
+      "file": "opendbc/safety/lateral.h",
+      "line": 62,
+      "families": "ALL",
+      "url": "https://github.com/commaai/opendbc/blob/8ce7a970bc461da138aa5e54239afcfd02d5b4ca/opendbc/safety/lateral.h#L62"
+    },
+    {
+      "id": "TSR-03",
+      "goal": "SG-2",
+      "summary": "Longitudinal acceleration commands stay within the brand min and max.",
+      "asil": "C",
+      "file": "opendbc/safety/longitudinal.h",
+      "line": 11,
+      "families": "ALL",
+      "url": "https://github.com/commaai/opendbc/blob/8ce7a970bc461da138aa5e54239afcfd02d5b4ca/opendbc/safety/longitudinal.h#L11"
+    },
+    {
+      "id": "TSR-04",
+      "goal": "SG-2",
+      "summary": "Steering commands back off when the driver applies torque to the wheel.",
+      "asil": "C",
+      "file": "opendbc/safety/lateral.h",
+      "line": 92,
+      "families": "ALL",
+      "url": "https://github.com/commaai/opendbc/blob/8ce7a970bc461da138aa5e54239afcfd02d5b4ca/opendbc/safety/lateral.h#L92"
+    },
+    {
+      "id": "TSR-05",
+      "goal": "SG-1",
+      "summary": "Pressing the brake disengages the system.",
+      "asil": "D",
+      "file": "opendbc/safety/safety.h",
+      "line": 320,
+      "families": "ALL",
+      "url": "https://github.com/commaai/opendbc/blob/8ce7a970bc461da138aa5e54239afcfd02d5b4ca/opendbc/safety/safety.h#L320"
+    },
+    {
+      "id": "TSR-06",
+      "goal": "SG-1",
+      "summary": "Pressing a steering disengage input disengages the system.",
+      "asil": "D",
+      "file": "opendbc/safety/safety.h",
+      "line": 322,
+      "families": "ALL",
+      "url": "https://github.com/commaai/opendbc/blob/8ce7a970bc461da138aa5e54239afcfd02d5b4ca/opendbc/safety/safety.h#L322"
+    },
+    {
+      "id": "TSR-07",
+      "goal": "SG-2",
+      "summary": "Toyota safety mode enforces the message and limit checks for its steering and acceleration commands.",
+      "asil": "D",
+      "file": "opendbc/safety/modes/toyota.h",
+      "line": 2,
+      "families": [
+        "toyota"
+      ],
+      "url": "https://github.com/commaai/opendbc/blob/8ce7a970bc461da138aa5e54239afcfd02d5b4ca/opendbc/safety/modes/toyota.h#L2"
+    },
+    {
+      "id": "TSR-08",
+      "goal": "SG-2",
+      "summary": "Hyundai safety mode enforces the message and limit checks for its steering and acceleration commands.",
+      "asil": "C",
+      "file": "opendbc/safety/modes/hyundai.h",
+      "line": 2,
+      "families": [
+        "hyundai"
+      ],
+      "url": "https://github.com/commaai/opendbc/blob/8ce7a970bc461da138aa5e54239afcfd02d5b4ca/opendbc/safety/modes/hyundai.h#L2"
+    },
+    {
+      "id": "TSR-09",
+      "goal": "SG-2",
+      "summary": "Ford safety mode enforces the message and limit checks for its steering and acceleration commands.",
+      "asil": "C",
+      "file": "opendbc/safety/modes/ford.h",
+      "line": 2,
+      "families": [
+        "ford"
+      ],
+      "url": "https://github.com/commaai/opendbc/blob/8ce7a970bc461da138aa5e54239afcfd02d5b4ca/opendbc/safety/modes/ford.h#L2"
+    },
+    {
+      "id": "TSR-10",
+      "goal": "SG-2",
+      "summary": "Gm safety mode enforces the message and limit checks for its steering and acceleration commands.",
+      "asil": "B",
+      "file": "opendbc/safety/modes/gm.h",
+      "line": 2,
+      "families": [
+        "gm"
+      ],
+      "url": "https://github.com/commaai/opendbc/blob/8ce7a970bc461da138aa5e54239afcfd02d5b4ca/opendbc/safety/modes/gm.h#L2"
+    },
+    {
+      "id": "TSR-11",
+      "goal": "SG-2",
+      "summary": "Honda safety mode enforces the message and limit checks for its steering and acceleration commands.",
+      "asil": "B",
+      "file": "opendbc/safety/modes/honda.h",
+      "line": 2,
+      "families": [
+        "honda"
+      ],
+      "url": "https://github.com/commaai/opendbc/blob/8ce7a970bc461da138aa5e54239afcfd02d5b4ca/opendbc/safety/modes/honda.h#L2"
+    },
+    {
+      "id": "TSR-12",
+      "goal": "SG-2",
+      "summary": "Subaru safety mode enforces the message and limit checks for its steering and acceleration commands.",
+      "asil": "A",
+      "file": "opendbc/safety/modes/subaru.h",
+      "line": 2,
+      "families": [
+        "subaru"
+      ],
+      "url": "https://github.com/commaai/opendbc/blob/8ce7a970bc461da138aa5e54239afcfd02d5b4ca/opendbc/safety/modes/subaru.h#L2"
+    }
+  ],
+  "verifications": [
+    {
+      "id": "VER-test_body",
+      "family": "body",
+      "file": "opendbc/safety/tests/test_body.py",
+      "url": "https://github.com/commaai/opendbc/blob/8ce7a970bc461da138aa5e54239afcfd02d5b4ca/opendbc/safety/tests/test_body.py",
+      "title": "Safety test: test_body.py"
+    },
+    {
+      "id": "VER-test_byd",
+      "family": "byd",
+      "file": "opendbc/safety/tests/test_byd.py",
+      "url": "https://github.com/commaai/opendbc/blob/8ce7a970bc461da138aa5e54239afcfd02d5b4ca/opendbc/safety/tests/test_byd.py",
+      "title": "Safety test: test_byd.py"
+    },
+    {
+      "id": "VER-test_chrysler",
+      "family": "chrysler",
+      "file": "opendbc/safety/tests/test_chrysler.py",
+      "url": "https://github.com/commaai/opendbc/blob/8ce7a970bc461da138aa5e54239afcfd02d5b4ca/opendbc/safety/tests/test_chrysler.py",
+      "title": "Safety test: test_chrysler.py"
+    },
+    {
+      "id": "VER-test_chrysler_cusw",
+      "family": "chrysler",
+      "file": "opendbc/safety/tests/test_chrysler_cusw.py",
+      "url": "https://github.com/commaai/opendbc/blob/8ce7a970bc461da138aa5e54239afcfd02d5b4ca/opendbc/safety/tests/test_chrysler_cusw.py",
+      "title": "Safety test: test_chrysler_cusw.py"
+    },
+    {
+      "id": "VER-test_defaults",
+      "family": "defaults",
+      "file": "opendbc/safety/tests/test_defaults.py",
+      "url": "https://github.com/commaai/opendbc/blob/8ce7a970bc461da138aa5e54239afcfd02d5b4ca/opendbc/safety/tests/test_defaults.py",
+      "title": "Safety test: test_defaults.py"
+    },
+    {
+      "id": "VER-test_elm327",
+      "family": "elm327",
+      "file": "opendbc/safety/tests/test_elm327.py",
+      "url": "https://github.com/commaai/opendbc/blob/8ce7a970bc461da138aa5e54239afcfd02d5b4ca/opendbc/safety/tests/test_elm327.py",
+      "title": "Safety test: test_elm327.py"
+    },
+    {
+      "id": "VER-test_ford",
+      "family": "ford",
+      "file": "opendbc/safety/tests/test_ford.py",
+      "url": "https://github.com/commaai/opendbc/blob/8ce7a970bc461da138aa5e54239afcfd02d5b4ca/opendbc/safety/tests/test_ford.py",
+      "title": "Safety test: test_ford.py"
+    },
+    {
+      "id": "VER-test_gm",
+      "family": "gm",
+      "file": "opendbc/safety/tests/test_gm.py",
+      "url": "https://github.com/commaai/opendbc/blob/8ce7a970bc461da138aa5e54239afcfd02d5b4ca/opendbc/safety/tests/test_gm.py",
+      "title": "Safety test: test_gm.py"
+    },
+    {
+      "id": "VER-test_honda",
+      "family": "honda",
+      "file": "opendbc/safety/tests/test_honda.py",
+      "url": "https://github.com/commaai/opendbc/blob/8ce7a970bc461da138aa5e54239afcfd02d5b4ca/opendbc/safety/tests/test_honda.py",
+      "title": "Safety test: test_honda.py"
+    },
+    {
+      "id": "VER-hyundai_common",
+      "family": "hyundai",
+      "file": "opendbc/safety/tests/hyundai_common.py",
+      "url": "https://github.com/commaai/opendbc/blob/8ce7a970bc461da138aa5e54239afcfd02d5b4ca/opendbc/safety/tests/hyundai_common.py",
+      "title": "Safety test: hyundai_common.py"
+    },
+    {
+      "id": "VER-test_hyundai",
+      "family": "hyundai",
+      "file": "opendbc/safety/tests/test_hyundai.py",
+      "url": "https://github.com/commaai/opendbc/blob/8ce7a970bc461da138aa5e54239afcfd02d5b4ca/opendbc/safety/tests/test_hyundai.py",
+      "title": "Safety test: test_hyundai.py"
+    },
+    {
+      "id": "VER-test_hyundai_canfd",
+      "family": "hyundai",
+      "file": "opendbc/safety/tests/test_hyundai_canfd.py",
+      "url": "https://github.com/commaai/opendbc/blob/8ce7a970bc461da138aa5e54239afcfd02d5b4ca/opendbc/safety/tests/test_hyundai_canfd.py",
+      "title": "Safety test: test_hyundai_canfd.py"
+    },
+    {
+      "id": "VER-test_mazda",
+      "family": "mazda",
+      "file": "opendbc/safety/tests/test_mazda.py",
+      "url": "https://github.com/commaai/opendbc/blob/8ce7a970bc461da138aa5e54239afcfd02d5b4ca/opendbc/safety/tests/test_mazda.py",
+      "title": "Safety test: test_mazda.py"
+    },
+    {
+      "id": "VER-test_mg",
+      "family": "mg",
+      "file": "opendbc/safety/tests/test_mg.py",
+      "url": "https://github.com/commaai/opendbc/blob/8ce7a970bc461da138aa5e54239afcfd02d5b4ca/opendbc/safety/tests/test_mg.py",
+      "title": "Safety test: test_mg.py"
+    },
+    {
+      "id": "VER-test_nissan",
+      "family": "nissan",
+      "file": "opendbc/safety/tests/test_nissan.py",
+      "url": "https://github.com/commaai/opendbc/blob/8ce7a970bc461da138aa5e54239afcfd02d5b4ca/opendbc/safety/tests/test_nissan.py",
+      "title": "Safety test: test_nissan.py"
+    },
+    {
+      "id": "VER-test_psa",
+      "family": "psa",
+      "file": "opendbc/safety/tests/test_psa.py",
+      "url": "https://github.com/commaai/opendbc/blob/8ce7a970bc461da138aa5e54239afcfd02d5b4ca/opendbc/safety/tests/test_psa.py",
+      "title": "Safety test: test_psa.py"
+    },
+    {
+      "id": "VER-test_rivian",
+      "family": "rivian",
+      "file": "opendbc/safety/tests/test_rivian.py",
+      "url": "https://github.com/commaai/opendbc/blob/8ce7a970bc461da138aa5e54239afcfd02d5b4ca/opendbc/safety/tests/test_rivian.py",
+      "title": "Safety test: test_rivian.py"
+    },
+    {
+      "id": "VER-test_subaru",
+      "family": "subaru",
+      "file": "opendbc/safety/tests/test_subaru.py",
+      "url": "https://github.com/commaai/opendbc/blob/8ce7a970bc461da138aa5e54239afcfd02d5b4ca/opendbc/safety/tests/test_subaru.py",
+      "title": "Safety test: test_subaru.py"
+    },
+    {
+      "id": "VER-test_subaru_preglobal",
+      "family": "subaru",
+      "file": "opendbc/safety/tests/test_subaru_preglobal.py",
+      "url": "https://github.com/commaai/opendbc/blob/8ce7a970bc461da138aa5e54239afcfd02d5b4ca/opendbc/safety/tests/test_subaru_preglobal.py",
+      "title": "Safety test: test_subaru_preglobal.py"
+    },
+    {
+      "id": "VER-test_tesla",
+      "family": "tesla",
+      "file": "opendbc/safety/tests/test_tesla.py",
+      "url": "https://github.com/commaai/opendbc/blob/8ce7a970bc461da138aa5e54239afcfd02d5b4ca/opendbc/safety/tests/test_tesla.py",
+      "title": "Safety test: test_tesla.py"
+    },
+    {
+      "id": "VER-test_toyota",
+      "family": "toyota",
+      "file": "opendbc/safety/tests/test_toyota.py",
+      "url": "https://github.com/commaai/opendbc/blob/8ce7a970bc461da138aa5e54239afcfd02d5b4ca/opendbc/safety/tests/test_toyota.py",
+      "title": "Safety test: test_toyota.py"
+    },
+    {
+      "id": "VER-test_volkswagen_meb",
+      "family": "volkswagen",
+      "file": "opendbc/safety/tests/test_volkswagen_meb.py",
+      "url": "https://github.com/commaai/opendbc/blob/8ce7a970bc461da138aa5e54239afcfd02d5b4ca/opendbc/safety/tests/test_volkswagen_meb.py",
+      "title": "Safety test: test_volkswagen_meb.py"
+    },
+    {
+      "id": "VER-test_volkswagen_mlb",
+      "family": "volkswagen",
+      "file": "opendbc/safety/tests/test_volkswagen_mlb.py",
+      "url": "https://github.com/commaai/opendbc/blob/8ce7a970bc461da138aa5e54239afcfd02d5b4ca/opendbc/safety/tests/test_volkswagen_mlb.py",
+      "title": "Safety test: test_volkswagen_mlb.py"
+    },
+    {
+      "id": "VER-test_volkswagen_mqb",
+      "family": "volkswagen",
+      "file": "opendbc/safety/tests/test_volkswagen_mqb.py",
+      "url": "https://github.com/commaai/opendbc/blob/8ce7a970bc461da138aa5e54239afcfd02d5b4ca/opendbc/safety/tests/test_volkswagen_mqb.py",
+      "title": "Safety test: test_volkswagen_mqb.py"
+    },
+    {
+      "id": "VER-test_volkswagen_pq",
+      "family": "volkswagen",
+      "file": "opendbc/safety/tests/test_volkswagen_pq.py",
+      "url": "https://github.com/commaai/opendbc/blob/8ce7a970bc461da138aa5e54239afcfd02d5b4ca/opendbc/safety/tests/test_volkswagen_pq.py",
+      "title": "Safety test: test_volkswagen_pq.py"
+    },
+    {
+      "id": "VER-common",
+      "family": "core",
+      "file": "opendbc/safety/tests/common.py",
+      "url": "https://github.com/commaai/opendbc/blob/8ce7a970bc461da138aa5e54239afcfd02d5b4ca/opendbc/safety/tests/common.py",
+      "title": "Safety test: common.py"
+    },
+    {
+      "id": "VER-test_globals",
+      "family": "core",
+      "file": "opendbc/safety/tests/test_globals.py",
+      "url": "https://github.com/commaai/opendbc/blob/8ce7a970bc461da138aa5e54239afcfd02d5b4ca/opendbc/safety/tests/test_globals.py",
+      "title": "Safety test: test_globals.py"
+    }
+  ],
+  "changes": [
+    {
+      "n": 1,
+      "summary": "Hyundai: fix recent enable button press regression (#2262)",
+      "sha": "0af0d464df30daa4c78f5349c958ba584370ef80",
+      "date": "2025-05-18",
+      "url": "https://github.com/commaai/opendbc/commit/0af0d464df30daa4c78f5349c958ba584370ef80",
+      "kind": "indirect",
+      "components": [
+        "hyundai"
+      ],
+      "changedPaths": [
+        "opendbc/car/car.capnp",
+        "opendbc/car/hyundai/carstate.py"
+      ],
+      "authorsChangedTests": [],
+      "version": "OTA 2027.1"
+    },
+    {
+      "n": 2,
+      "summary": "interfaces: remove redundant function (#2263)",
+      "sha": "488e31ccbab507315648061c23308cedc5284cf2",
+      "date": "2025-05-18",
+      "url": "https://github.com/commaai/opendbc/commit/488e31ccbab507315648061c23308cedc5284cf2",
+      "kind": "other",
+      "components": [],
+      "changedPaths": [
+        "opendbc/car/interfaces.py"
+      ],
+      "authorsChangedTests": [],
+      "version": "OTA 2027.1"
+    },
+    {
+      "n": 3,
+      "summary": "safety: improve MISRA test coverage (#2274)",
+      "sha": "bb742bd93ad683a7dfc2c0e993bc91f0899ffe23",
+      "date": "2025-05-19",
+      "url": "https://github.com/commaai/opendbc/commit/bb742bd93ad683a7dfc2c0e993bc91f0899ffe23",
+      "kind": "direct",
+      "components": [
+        "hyundai"
+      ],
+      "changedPaths": [
+        ".gitignore",
+        "opendbc/safety/board/can_declarations.h",
+        "opendbc/safety/board/fake_stm.h",
+        "opendbc/safety/modes/hyundai_common.h"
+      ],
+      "authorsChangedTests": [],
+      "version": "OTA 2027.1"
+    },
+    {
+      "n": 4,
+      "summary": "HKG: Add FW for 2018 Hyundai Ioniq Hybrid (#2123)",
+      "sha": "0bb9b28f60622374eba61f950f8b0736286bd863",
+      "date": "2025-07-01",
+      "url": "https://github.com/commaai/opendbc/commit/0bb9b28f60622374eba61f950f8b0736286bd863",
+      "kind": "indirect",
+      "components": [
+        "hyundai"
+      ],
+      "changedPaths": [
+        "opendbc/car/hyundai/fingerprints.py"
+      ],
+      "authorsChangedTests": [],
+      "version": "OTA 2027.1"
+    },
+    {
+      "n": 5,
+      "summary": "Revert \"CI: move ubsan into test.sh matrix\" (#2449)",
+      "sha": "76cd9c2e68fc946f90407d1a0e32d91f7c63873a",
+      "date": "2025-07-09",
+      "url": "https://github.com/commaai/opendbc/commit/76cd9c2e68fc946f90407d1a0e32d91f7c63873a",
+      "kind": "other",
+      "components": [],
+      "changedPaths": [
+        ".github/workflows/tests.yml",
+        "test.sh"
+      ],
+      "authorsChangedTests": [],
+      "version": "OTA 2027.1"
+    },
+    {
+      "n": 6,
+      "summary": "fix honda vEgo scaling",
+      "sha": "f81bcb349db2205224f2546c4eab720429d5bdd2",
+      "date": "2025-07-22",
+      "url": "https://github.com/commaai/opendbc/commit/f81bcb349db2205224f2546c4eab720429d5bdd2",
+      "kind": "indirect",
+      "components": [
+        "honda"
+      ],
+      "changedPaths": [
+        "opendbc/car/honda/carstate.py"
+      ],
+      "authorsChangedTests": [],
+      "version": "OTA 2027.1"
+    },
+    {
+      "n": 7,
+      "summary": "Revert \"body: revert safety standstill\"",
+      "sha": "21b6bcc6f0bdb19266ee1479551b7a2b2662d2db",
+      "date": "2025-07-25",
+      "url": "https://github.com/commaai/opendbc/commit/21b6bcc6f0bdb19266ee1479551b7a2b2662d2db",
+      "kind": "direct",
+      "components": [
+        "body"
+      ],
+      "changedPaths": [
+        "opendbc/safety/modes/body.h"
+      ],
+      "authorsChangedTests": [],
+      "version": "OTA 2027.1"
+    },
+    {
+      "n": 8,
+      "summary": "CI: bump allowed time for test.sh",
+      "sha": "2d3b8d202a1e9e53561a0a6dbb7aa82c4e725993",
+      "date": "2025-08-06",
+      "url": "https://github.com/commaai/opendbc/commit/2d3b8d202a1e9e53561a0a6dbb7aa82c4e725993",
+      "kind": "other",
+      "components": [],
+      "changedPaths": [
+        ".github/workflows/tests.yml"
+      ],
+      "authorsChangedTests": [],
+      "version": "OTA 2027.1"
+    },
+    {
+      "n": 9,
+      "summary": "Toyota: Add FW for 2020 Toyota Corolla Sport JDM (#2644)",
+      "sha": "9b70afd284a82a02559def944735602039139481",
+      "date": "2025-08-14",
+      "url": "https://github.com/commaai/opendbc/commit/9b70afd284a82a02559def944735602039139481",
+      "kind": "indirect",
+      "components": [
+        "toyota"
+      ],
+      "changedPaths": [
+        "opendbc/car/toyota/fingerprints.py"
+      ],
+      "authorsChangedTests": [],
+      "version": "OTA 2027.1"
+    },
+    {
+      "n": 10,
+      "summary": "Honda: Acura TLX 2021 support (#2717)",
+      "sha": "2eec1af104972b7784644bf38c4c5afb52fc070a",
+      "date": "2025-09-24",
+      "url": "https://github.com/commaai/opendbc/commit/2eec1af104972b7784644bf38c4c5afb52fc070a",
+      "kind": "indirect",
+      "components": [
+        "honda"
+      ],
+      "changedPaths": [
+        "opendbc/car/extra_cars.py",
+        "opendbc/car/honda/fingerprints.py",
+        "opendbc/car/honda/values.py",
+        "opendbc/car/tests/routes.py",
+        "opendbc/car/torque_data/override.toml"
+      ],
+      "authorsChangedTests": [],
+      "version": "OTA 2027.1"
+    },
+    {
+      "n": 11,
+      "summary": "build system cleanups (#2810)",
+      "sha": "0c90bdb434666c5fbf347e8521e7b81375e02ff2",
+      "date": "2025-09-27",
+      "url": "https://github.com/commaai/opendbc/commit/0c90bdb434666c5fbf347e8521e7b81375e02ff2",
+      "kind": "other",
+      "components": [],
+      "changedPaths": [
+        "SConscript",
+        "SConstruct",
+        "opendbc/dbc/SConscript"
+      ],
+      "authorsChangedTests": [],
+      "version": "OTA 2027.1"
+    },
+    {
+      "n": 12,
+      "summary": "VW PQ: update Motor_5 signal definitons (#2725)",
+      "sha": "337af453523d2db3a2b85955badd4cd458aa53ea",
+      "date": "2025-10-10",
+      "url": "https://github.com/commaai/opendbc/commit/337af453523d2db3a2b85955badd4cd458aa53ea",
+      "kind": "direct",
+      "components": [
+        "volkswagen"
+      ],
+      "changedPaths": [
+        "opendbc/car/volkswagen/carstate.py",
+        "opendbc/dbc/vw_pq.dbc",
+        "opendbc/safety/modes/volkswagen_pq.h"
+      ],
+      "authorsChangedTests": [
+        "test_volkswagen_pq.py"
+      ],
+      "version": "OTA 2027.1"
+    },
+    {
+      "n": 13,
+      "summary": "Kia Optima Hybrid 2019: add new FW (#3038)",
+      "sha": "52236c167d8b12a2763585d0e32092acd7b0afc9",
+      "date": "2026-01-15",
+      "url": "https://github.com/commaai/opendbc/commit/52236c167d8b12a2763585d0e32092acd7b0afc9",
+      "kind": "indirect",
+      "components": [
+        "hyundai"
+      ],
+      "changedPaths": [
+        "opendbc/car/hyundai/fingerprints.py"
+      ],
+      "authorsChangedTests": [],
+      "version": "OTA 2027.1"
+    },
+    {
+      "n": 14,
+      "summary": "Fixup car differ (#3056)",
+      "sha": "01a29844a6f6f072ab28fd9172e0e22eaf33660d",
+      "date": "2026-01-21",
+      "url": "https://github.com/commaai/opendbc/commit/01a29844a6f6f072ab28fd9172e0e22eaf33660d",
+      "kind": "other",
+      "components": [],
+      "changedPaths": [
+        "opendbc/car/tests/car_diff.py"
+      ],
+      "authorsChangedTests": [],
+      "version": "OTA 2027.1"
+    },
+    {
+      "n": 15,
+      "summary": "Subaru: remove unused safety angle measurement (#3100)",
+      "sha": "cc29c459792c491c39b1bf19353c6267a2e95d84",
+      "date": "2026-01-31",
+      "url": "https://github.com/commaai/opendbc/commit/cc29c459792c491c39b1bf19353c6267a2e95d84",
+      "kind": "direct",
+      "components": [
+        "subaru"
+      ],
+      "changedPaths": [
+        "opendbc/safety/modes/subaru.h"
+      ],
+      "authorsChangedTests": [
+        "test_subaru.py"
+      ],
+      "version": "OTA 2027.1"
+    },
+    {
+      "n": 16,
+      "summary": "HKG: add 2019 Ioniq Electric RHD fingerprints (#3152)",
+      "sha": "8b4b2f5d9d2aa49d53682e25044145d1c40ed70a",
+      "date": "2026-02-23",
+      "url": "https://github.com/commaai/opendbc/commit/8b4b2f5d9d2aa49d53682e25044145d1c40ed70a",
+      "kind": "indirect",
+      "components": [
+        "hyundai"
+      ],
+      "changedPaths": [
+        "opendbc/car/hyundai/fingerprints.py"
+      ],
+      "authorsChangedTests": [],
+      "version": "OTA 2027.2"
+    },
+    {
+      "n": 17,
+      "summary": "garbage-collect old misra gitignore (#3232)",
+      "sha": "9debc1258af8730e08a2310cbc73956aa4db8ace",
+      "date": "2026-03-26",
+      "url": "https://github.com/commaai/opendbc/commit/9debc1258af8730e08a2310cbc73956aa4db8ace",
+      "kind": "other",
+      "components": [],
+      "changedPaths": [],
+      "authorsChangedTests": [],
+      "version": "OTA 2027.2"
+    },
+    {
+      "n": 18,
+      "summary": "Tesla: more FW understanding (#3346)",
+      "sha": "36edee381dd5550396e1b63f9e217a76f9e5be46",
+      "date": "2026-04-21",
+      "url": "https://github.com/commaai/opendbc/commit/36edee381dd5550396e1b63f9e217a76f9e5be46",
+      "kind": "indirect",
+      "components": [
+        "tesla"
+      ],
+      "changedPaths": [
+        "opendbc/car/tesla/tests/test_tesla.py"
+      ],
+      "authorsChangedTests": [],
+      "version": "OTA 2027.2"
+    },
+    {
+      "n": 19,
+      "summary": "Volkswagen ID.4 release (#3450)",
+      "sha": "e23d405ab3beb31de503400acd47d9c390564a8d",
+      "date": "2026-06-08",
+      "url": "https://github.com/commaai/opendbc/commit/e23d405ab3beb31de503400acd47d9c390564a8d",
+      "kind": "direct",
+      "components": [
+        "volkswagen"
+      ],
+      "changedPaths": [
+        "opendbc/car/volkswagen/interface.py",
+        "opendbc/safety/safety.h"
+      ],
+      "authorsChangedTests": [],
+      "version": "OTA 2027.2"
+    },
+    {
+      "n": 20,
+      "summary": "[bot] Update uv.lock (#3522)",
+      "sha": "fe144714d18bdc11c99b4b8ac1d13a8195d35f66",
+      "date": "2026-07-06",
+      "url": "https://github.com/commaai/opendbc/commit/fe144714d18bdc11c99b4b8ac1d13a8195d35f66",
+      "kind": "other",
+      "components": [],
+      "changedPaths": [
+        "uv.lock"
+      ],
+      "authorsChangedTests": [],
+      "version": "OTA 2027.2"
+    },
+    {
+      "n": 21,
+      "summary": "rm dead vEgoStarting configs (#3561)",
+      "sha": "5f31b97559dd3b254e2ec67f6589df8eb28cb87c",
+      "date": "2026-07-18",
+      "url": "https://github.com/commaai/opendbc/commit/5f31b97559dd3b254e2ec67f6589df8eb28cb87c",
+      "kind": "indirect",
+      "components": [
+        "gm",
+        "tesla",
+        "toyota",
+        "volkswagen"
+      ],
+      "changedPaths": [
+        "opendbc/car/gm/interface.py",
+        "opendbc/car/interfaces.py",
+        "opendbc/car/tesla/interface.py",
+        "opendbc/car/toyota/interface.py",
+        "opendbc/car/volkswagen/interface.py"
+      ],
+      "authorsChangedTests": [],
+      "version": "OTA 2027.2"
+    },
+    {
+      "n": 22,
+      "summary": "Ford: fix blocked steering msgs (#3656)",
+      "sha": "af6b8cbd1fc8809ea95a178714a1483d3ca9b807",
+      "date": "2026-08-07",
+      "url": "https://github.com/commaai/opendbc/commit/af6b8cbd1fc8809ea95a178714a1483d3ca9b807",
+      "kind": "direct",
+      "components": [
+        "ford"
+      ],
+      "changedPaths": [
+        "opendbc/safety/lateral.h",
+        "opendbc/safety/modes/ford.h"
+      ],
+      "authorsChangedTests": [
+        "test_ford.py"
+      ],
+      "version": "OTA 2027.2"
+    },
+    {
+      "n": 23,
+      "summary": "MG: check all counters and checksums (#3779)",
+      "sha": "6602ef6f22444b4d32b262ce08c5f0cae07a8f69",
+      "date": "2026-09-13",
+      "url": "https://github.com/commaai/opendbc/commit/6602ef6f22444b4d32b262ce08c5f0cae07a8f69",
+      "kind": "direct",
+      "components": [
+        "mg"
+      ],
+      "changedPaths": [
+        "opendbc/dbc/mg.dbc",
+        "opendbc/safety/modes/mg.h"
+      ],
+      "authorsChangedTests": [
+        "test_mg.py"
+      ],
+      "version": "OTA 2027.2"
+    },
+    {
+      "n": 24,
+      "summary": "Honda - add 2026 HRV fingerprint (#3787)",
+      "sha": "5be9faeac9a7ec0a8ea620d0884fb8c42d229268",
+      "date": "2026-09-15",
+      "url": "https://github.com/commaai/opendbc/commit/5be9faeac9a7ec0a8ea620d0884fb8c42d229268",
+      "kind": "indirect",
+      "components": [
+        "honda"
+      ],
+      "changedPaths": [
+        "opendbc/car/honda/fingerprints.py"
+      ],
+      "authorsChangedTests": [],
+      "version": "OTA 2027.2"
+    },
+    {
+      "n": 25,
+      "summary": "Tesla: new Model 3 route (#3808)",
+      "sha": "28015820859e8ba4c53c11d1668a52068a5e5039",
+      "date": "2026-09-23",
+      "url": "https://github.com/commaai/opendbc/commit/28015820859e8ba4c53c11d1668a52068a5e5039",
+      "kind": "other",
+      "components": [],
+      "changedPaths": [
+        "opendbc/car/tests/routes.py"
+      ],
+      "authorsChangedTests": [],
+      "version": "OTA 2027.2"
+    },
+    {
+      "n": 26,
+      "summary": "MG: calculate CAN checksums automatically (#3827)",
+      "sha": "cdb70a1c9ce3b5cfc6838997057e16e625393538",
+      "date": "2026-09-27",
+      "url": "https://github.com/commaai/opendbc/commit/cdb70a1c9ce3b5cfc6838997057e16e625393538",
+      "kind": "direct",
+      "components": [
+        "mg"
+      ],
+      "changedPaths": [
+        "opendbc/can/dbc.py",
+        "opendbc/car/mg/mgcan.py",
+        "opendbc/dbc/mg.dbc",
+        "opendbc/safety/modes/mg.h"
+      ],
+      "authorsChangedTests": [
+        "test_mg.py"
+      ],
+      "version": "OTA 2027.2"
+    },
+    {
+      "n": 27,
+      "summary": "safety/nissan: nissan_flip_angle helper for the angle conversion (MISRA 10.4, 10.8) (#3989)",
+      "sha": "3a067368aee5989f55f86b8374034c79fdf91445",
+      "date": "2026-11-15",
+      "url": "https://github.com/commaai/opendbc/commit/3a067368aee5989f55f86b8374034c79fdf91445",
+      "kind": "direct",
+      "components": [
+        "nissan"
+      ],
+      "changedPaths": [
+        "opendbc/safety/modes/nissan.h"
+      ],
+      "authorsChangedTests": [],
+      "version": "OTA 2027.2"
+    },
+    {
+      "n": 28,
+      "summary": "safety/volkswagen_mqb: essential types in CAN decoding (MISRA 10.1, 10.3, 10.7) (#4013)",
+      "sha": "0f394c3178cd87eb13f60f922b73c49d7de5106a",
+      "date": "2026-11-16",
+      "url": "https://github.com/commaai/opendbc/commit/0f394c3178cd87eb13f60f922b73c49d7de5106a",
+      "kind": "direct",
+      "components": [
+        "volkswagen"
+      ],
+      "changedPaths": [
+        "opendbc/safety/modes/volkswagen_mqb.h"
+      ],
+      "authorsChangedTests": [],
+      "version": "OTA 2027.2"
+    },
+    {
+      "n": 29,
+      "summary": "safety/nissan: essential types in CAN decoding (MISRA 10.1, 10.3, 10.4, 12.2) (#4012)",
+      "sha": "51304503268b53bc00aa7521e5fdcbf9009a418b",
+      "date": "2026-11-16",
+      "url": "https://github.com/commaai/opendbc/commit/51304503268b53bc00aa7521e5fdcbf9009a418b",
+      "kind": "direct",
+      "components": [
+        "nissan"
+      ],
+      "changedPaths": [
+        "opendbc/safety/modes/nissan.h"
+      ],
+      "authorsChangedTests": [],
+      "version": "OTA 2027.2"
+    },
+    {
+      "n": 30,
+      "summary": "safety/volkswagen: sign_magnitude helper for sign-and-magnitude signals (MISRA 10.3) (#4000)",
+      "sha": "abec75aff752fa570ddce4b2db34ec1e6184c864",
+      "date": "2026-11-16",
+      "url": "https://github.com/commaai/opendbc/commit/abec75aff752fa570ddce4b2db34ec1e6184c864",
+      "kind": "direct",
+      "components": [
+        "volkswagen"
+      ],
+      "changedPaths": [
+        "opendbc/safety/declarations.h",
+        "opendbc/safety/modes/volkswagen_common.h",
+        "opendbc/safety/modes/volkswagen_meb.h",
+        "opendbc/safety/modes/volkswagen_pq.h",
+        "opendbc/safety/safety.h"
+      ],
+      "authorsChangedTests": [],
+      "version": "OTA 2027.2"
+    }
+  ],
+  "priorDecisions": [
+    {
+      "id": "PRIOR-1",
+      "summary": "safety: consolidate some lateral constants (#2300)",
+      "sha": "be012c3d77aebb418c492e6a0fb40f1c793f206f",
+      "date": "2025-05-23",
+      "url": "https://github.com/commaai/opendbc/commit/be012c3d77aebb418c492e6a0fb40f1c793f206f",
+      "components": [],
+      "asil": "D"
+    },
+    {
+      "id": "PRIOR-2",
+      "summary": "Rename byte helpers with LE suffix (#3108)",
+      "sha": "793694273d220ba97ff688f302c298abd33274db",
+      "date": "2026-09-15",
+      "url": "https://github.com/commaai/opendbc/commit/793694273d220ba97ff688f302c298abd33274db",
+      "components": [
+        "body",
+        "honda",
+        "hyundai",
+        "subaru",
+        "toyota",
+        "volkswagen"
+      ],
+      "asil": "C"
+    }
+  ],
+  "pages": [
+    {
+      "id": "PAGE-SG1",
+      "title": "Safety case: the driver can retake control",
+      "restricted": false,
+      "goal": "SG-1",
+      "body": "Paraphrased from the project's published safety statement (https://github.com/commaai/openpilot/blob/master/docs/SAFETY.md). Requirements TSR-05 and TSR-06 carry this goal."
+    },
+    {
+      "id": "PAGE-SG2",
+      "title": "Safety case: actuators stay within limits",
+      "restricted": false,
+      "goal": "SG-2",
+      "body": "Paraphrased from the project's published safety statement (https://github.com/commaai/openpilot/blob/master/docs/SAFETY.md). Requirements TSR-01 to TSR-04 and the brand requirements carry this goal."
+    },
+    {
+      "id": "PAGE-HAZ",
+      "title": "Hazard analysis, lateral control (held by the vehicle maker)",
+      "restricted": true,
+      "goal": "SG-2",
+      "body": "Held by the vehicle maker. Restricted so that only the app can read it. It is linked to the changes that reach lateral control and is the item a supplier engineer cannot open."
+    }
+  ]
+}

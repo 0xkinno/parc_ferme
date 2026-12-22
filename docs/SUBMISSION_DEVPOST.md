@@ -18,7 +18,7 @@ When a software change to a car reaches a safety function, one engineer must sig
 
 The two-minute loop, on one account (in the demo one account plays both the signer and the approving safety lead; on a real site they are two people):
 
-1. Install, open **Apps, Parc Fermé** and press **Load the safety case**: a real change history from a public driver-assistance codebase, loaded into a new project in about a minute.
+1. Install, open **Apps, Parc Fermé** and press **Load the safety case**: a real change history from a public driver-assistance codebase, loaded into a project `PFD` (created if the site has none) in about a minute. The room then names the change to open.
 2. Open `PFD-111`. The panel says **You can see 26 of 27 connected items**. A hazard analysis page is held by the vehicle maker. **Sign** is refused.
 3. Press **Ask for access**. A Jira work item is filed for one Confluence page, never its title.
 4. In the release room, **Requests**, approve as the maker's safety lead. The panel re-traces by itself: **27 of 27**, the page marked *access granted*.
@@ -64,7 +64,7 @@ What we left out on purpose: no model decides anything a signature depends on. A
 - **38 of 38** hidden items caught in a live fault campaign on the site, signing refused in **20 of 20** fault runs, **0 of 20** false alarms on clean runs (2026-12-21).
 - The whole held-item loop runs on one account: held, asked, approved, re-traced, signed with the grant sealed into the signature.
 - A pre-registered study on 1,592 real commits: the trace names 10.03 tests per change against 21.85 for a path filter, at 14.81% precision against 7.25%. As an alarm over every commit it is weaker, and we report that next to it.
-- 207 tests, an offline bundle verifier, and a browser replay that runs the same engine.
+- 208 tests, an offline bundle verifier, and a browser replay that runs the same engine.
 
 ## What we learned
 
@@ -103,7 +103,7 @@ Forge, Rovo, Teamwork Graph, Jira, Confluence, TypeScript, React, Vite, Framer M
 
 1. Install from the link above on a Jira and Confluence site where you are a site admin.
 2. Open **Apps, Parc Fermé** (the release room). Press **Load the safety case** and wait about a minute. The **Setup** tab is a checklist that ticks itself; two optional admin steps make the graph view richer: in admin.atlassian.com, Connected apps, Parc Fermé, connect the *Parc Fermé decisions* connector and turn on *Expose tools to MCP-compatible apps*.
-3. Open `PFD-111`. The Parc Fermé panel shows **26 of 27** and Sign refused.
+3. Open the change the room names when the load finishes (`PFD-111` on our site). The Parc Fermé panel shows **26 of 27** and Sign refused.
 4. Press **Ask for access**. In the release room open **Requests** and press **Approve as safety lead**.
 5. Return to `PFD-111`: within a few seconds it shows **27 of 27**. Decide each item and sign.
 6. Optional: assign `PFD-111` to **Scrutineer** and read its comment; ask Steward in Rovo chat "trace PFD-111".

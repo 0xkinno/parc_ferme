@@ -123,7 +123,7 @@ export const demoHandler = async (event: any) => {
   const p = principal({ accountId: payload.accountId ?? 'app', cloudId: payload.cloudId, siteUrl: payload.siteUrl });
   // No user session exists on the queue, so the loader works as the app. It only ever used the app apis.
   const asApp = { ...p, user: p.app };
-  try { await new DemoLoader(asApp, kv).load(payload.project); }
+  try { await new DemoLoader(asApp, kv).load(payload.project, payload.accountId && payload.accountId !== 'app' ? payload.accountId : undefined); }
   catch (e) { await kv.set('demo:progress', { step: 'Failed', done: 0, total: 9, startedAt: new Date().toISOString(), finishedAt: new Date().toISOString(), notes: [(e as Error).message], ok: false }); }
 };
 resolver.define('demo.progress', async () => (await kv.get('demo:progress')) ?? null);

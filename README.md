@@ -4,7 +4,7 @@
 
 > **In plain words:** when a software change to a car reaches a safety function, one engineer signs that they checked everything it touches. Parc Fermé is the Jira app that shows them what they cannot see, and holds the change until they have. *Parc fermé* is the sealed area where a race car waits, untouched, until the stewards release it.
 
-![Tests](https://img.shields.io/badge/tests-207%20passing-1E9E61) [![Hidden items caught in live fault runs](https://img.shields.io/badge/hidden%20items%20caught%2C%20live%20fault%20runs-38%20of%2038-0B1830)](docs/FAULTS.md) [![False alarms](https://img.shields.io/badge/false%20alarms-0%20of%2020-0B1830)](docs/FAULTS.md) ![Forge](https://img.shields.io/badge/built%20on-Forge-1868DB) ![Teamwork Graph](https://img.shields.io/badge/Teamwork%20Graph-read%20as%20the%20signer-38C6E8) ![Licence](https://img.shields.io/badge/licence-MIT-lightgrey)
+![Tests](https://img.shields.io/badge/tests-208%20passing-1E9E61) [![Hidden items caught in live fault runs](https://img.shields.io/badge/hidden%20items%20caught%2C%20live%20fault%20runs-38%20of%2038-0B1830)](docs/FAULTS.md) [![False alarms](https://img.shields.io/badge/false%20alarms-0%20of%2020-0B1830)](docs/FAULTS.md) ![Forge](https://img.shields.io/badge/built%20on-Forge-1868DB) ![Teamwork Graph](https://img.shields.io/badge/Teamwork%20Graph-read%20as%20the%20signer-38C6E8) ![Licence](https://img.shields.io/badge/licence-MIT-lightgrey)
 
 [![Every change to a car's software, traced before anyone signs](docs/images/banner.png)](https://parc-ferme-wheat.vercel.app)
 
@@ -24,7 +24,7 @@ In June 2025 a software update meant to fix a Volvo's rearview camera left some 
 
 *The Jira panel on a real change: one page is held by the vehicle maker, the signer asks for access, the safety lead approves, the panel re-traces itself and the signature cites the grant.*
 
-1. **Install** from the link above on a Jira and Confluence site. Open **Apps, Parc Fermé** and press **Load the safety case**. About a minute; nothing outside the new project is touched.
+1. **Install** from the link above on a Jira and Confluence site. Open **Apps, Parc Fermé** and press **Load the safety case**. About a minute. It creates the project `PFD` if the site has none, and nothing outside it is touched. When it finishes, the room names the change to open: `PFD-111` on our site, a lower number on a fresh one.
 2. **Open `PFD-111`.** The panel says *You can see 26 of 27 connected items*. One hazard analysis page is held by the vehicle maker. **Sign** is refused.
 3. **Press Ask for access.** A Jira work item is filed for one Confluence page. It never shows the page's title.
 4. **In the release room, open Requests** and approve as the maker's safety lead. In the demo one account plays both roles so a judge can run the loop alone; on a real site the approver is another person, and the signature records who approved. Back on the change, the panel re-traces by itself: **27 of 27**, the page marked *access granted*.

@@ -7,7 +7,7 @@
       "files": 7
     },
     "app": {
-      "passed": 82,
+      "passed": 83,
       "failed": 0,
       "files": 8
     },
@@ -16,7 +16,7 @@
       "failed": 0,
       "files": 2
     },
-    "total": 207
+    "total": 208
   },
   "opendbc": {
     "commitsInRange": 1592,

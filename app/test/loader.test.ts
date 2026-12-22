@@ -41,6 +41,15 @@ describe('demo loader', () => {
     const w2 = empty(); const kv = memoryKv(); await new DemoLoader(principal(w2, 'bob'), kv).load('PF');
     w2.issues = []; await expect(new DemoLoader(principal(w2, 'bob'), kv).load('PF')).rejects.toThrow(/already loaded/);
   });
+  it('creates the demo project on a fresh site, led by the person who pressed Load, and names the change to open', async () => {
+    const w = empty(); const kv = memoryKv();
+    const r = await new DemoLoader(principal(w, 'bob'), kv).load('PFD', 'bob');
+    expect(r.ok).toBe(true); expect(r.notes.join(' ')).toMatch(/Created project PFD/);
+    expect(r.heroKey).toMatch(/^[A-Z]+-\d+$/);
+    const hero = w.issues.find(i => i.key === r.heroKey)!;
+    expect(hero.remote!.some(x => /pages\//.test(x.url))).toBe(true);
+    expect(await kv.get('demo:hero')).toBe(r.heroKey);
+  });
   it('falls back to Relates when link types cannot be created, and says so', async () => {
     const w = empty(); w.denyLinkTypes = true;
     const r = await new DemoLoader(principal(w, 'bob'), memoryKv()).load('PF');

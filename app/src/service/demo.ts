@@ -1,13 +1,16 @@
 import { type Apis, type KV, type Principal, Ledger, pool } from '@parc-ferme/core';
 import demo from '../demo/opendbc.json';
 
-export interface Progress { step: string; done: number; total: number; startedAt: string; finishedAt?: string; ms?: number; notes: string[]; ok?: boolean }
+export interface Progress { step: string; done: number; total: number; startedAt: string; finishedAt?: string; ms?: number; notes: string[]; ok?: boolean; heroKey?: string }
 type Created = Array<{ type: 'issue' | 'version' | 'page' | 'linkType'; id: string; key?: string }>;
 
 const FAMILY_TSR: Record<string, string> = { toyota: 'TSR-07', hyundai: 'TSR-08', ford: 'TSR-09', gm: 'TSR-10', honda: 'TSR-11', subaru: 'TSR-12' };
 const asilLabel = (a: string) => `ASIL-${a}`;
 const SHARED = ['TSR-01', 'TSR-02', 'TSR-03', 'TSR-04', 'TSR-05', 'TSR-06'];
-const CORE_PATHS = new Set(['opendbc/safety/safety.h', 'opendbc/safety/declarations.h', 'opendbc/safety/helpers.h', 'opendbc/safety/can.h', 'opendbc/safety/ignition.h', 'opendbc/safety/lateral.h', 'opendbc/safety/longitudinal.h']);
+const CORE_PATHS_LIST = ['opendbc/safety/safety.h', 'opendbc/safety/declarations.h', 'opendbc/safety/helpers.h', 'opendbc/safety/can.h', 'opendbc/safety/ignition.h', 'opendbc/safety/lateral.h', 'opendbc/safety/longitudinal.h'];
+const CORE_PATHS = new Set(CORE_PATHS_LIST);
+/** The change that reaches the restricted hazard page: the one the walkthrough opens. */
+const HERO = demo.changes.findIndex(c => c.changedPaths.some(p => CORE_PATHS.has(p)) || c.kind === 'direct');
 
 export class DemoLoader {
   private created: Created = [];
@@ -18,9 +21,16 @@ export class DemoLoader {
     await this.kv.set('demo:progress', { step, done, total, startedAt: new Date(started).toISOString(), notes: this.notes, ...extra } satisfies Progress);
   }
 
-  async load(projectKey: string): Promise<Progress> {
+  async load(projectKey: string, leadAccountId?: string): Promise<Progress> {
     const started = this.now(); const ledger = new Ledger(this.kv); const app = this.p.app;
-    const proj = await app.jira(`/rest/api/3/project/${encodeURIComponent(projectKey)}`);
+    let proj = await app.jira(`/rest/api/3/project/${encodeURIComponent(projectKey)}`);
+    if (proj.status === 404 && leadAccountId) {
+      // A fresh site has no demo project: create it, led by the person who pressed Load.
+      const made = await app.jira('/rest/api/3/project', { method: 'POST', body: { key: projectKey, name: 'Parc Fermé demo', projectTypeKey: 'software', projectTemplateKey: 'com.pyxis.greenhopper.jira:gh-simplified-kanban-classic', leadAccountId, assigneeType: 'UNASSIGNED' } });
+      if (made.status !== 201) throw new Error(`Project ${projectKey} was not found, and creating it returned ${made.status}. Create an empty company-managed project with key ${projectKey}, then load again.`);
+      this.notes.push(`Created project ${projectKey}.`);
+      proj = await app.jira(`/rest/api/3/project/${encodeURIComponent(projectKey)}`);
+    }
     if (proj.status !== 200) throw new Error(`Project ${projectKey} was not found.`);
     const search = await app.jira(`/rest/api/3/search/jql?jql=${encodeURIComponent(`project = ${projectKey}`)}&maxResults=1&fields=summary`);
     if (search.status === 200 && (search.body?.issues?.length ?? 0) > 0) throw new Error(`Project ${projectKey} is not empty. Choose an empty project.`);
@@ -47,6 +57,7 @@ export class DemoLoader {
     const chgs = demo.changes.map(c => mk(`${c.summary}`, ['pf-kind-change', ...c.components.map(x => `comp-${x}`), `pf-n-${c.n}`],
       { fixVersions: [{ id: versionIds[c.version] }] }));
     const [rKeys, vKeys, cKeys] = [await this.bulk(app, reqs), await this.bulk(app, vers), await this.bulk(app, chgs)];
+    const heroKey = cKeys[HERO]?.key;
     for (const k of [...rKeys, ...vKeys, ...cKeys]) this.created.push({ type: 'issue', id: k.id, key: k.key });
     await tick(`Created ${rKeys.length} requirements, ${vKeys.length} tests and ${cKeys.length} change requests`);
 
@@ -94,9 +105,10 @@ export class DemoLoader {
     await tick('Two earlier signed decisions written');
     await ledger.setCreated(this.created);
     const fin = this.now();
-    const result: Progress = { step: 'Done', done: total, total, startedAt: new Date(started).toISOString(), finishedAt: new Date(fin).toISOString(), ms: fin - started, notes: this.notes, ok: true };
+    const result: Progress = { step: 'Done', done: total, total, startedAt: new Date(started).toISOString(), finishedAt: new Date(fin).toISOString(), ms: fin - started, notes: this.notes, ok: true, heroKey };
     await this.kv.set('demo:progress', result);
     await this.kv.set('demo:project', projectKey);
+    if (heroKey) await this.kv.set('demo:hero', heroKey);
     return result;
   }
 
@@ -136,7 +148,6 @@ export class DemoLoader {
     const space = sp.status === 200 ? sp.body?.results?.[0]?.id : undefined;
     if (!space) { this.notes.push('Confluence is not installed on this site. The restricted page is shown in the recorded replay only.'); return; }
     const me = await app.confluence('/wiki/rest/api/user/current');
-    const hero = demo.changes.findIndex(c => c.changedPaths.some(p => CORE_PATHS.has(p)) || c.kind === 'direct');
     for (const pg of demo.pages) {
       const r = await app.confluence('/wiki/api/v2/pages', { method: 'POST', body: { spaceId: space, status: 'current', title: pg.title, body: { representation: 'storage', value: `<p>${pg.body.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</p>` } } });
       if (r.status !== 200 && r.status !== 201) { this.notes.push(`page ${pg.id} returned ${r.status}`); continue; }
@@ -148,7 +159,7 @@ export class DemoLoader {
         if (rr.status >= 300) this.notes.push(`could not restrict ${pg.id} (${rr.status})`);
       }
       const url = `${this.p.siteUrl}/wiki/spaces/${sp.body.results[0].key ?? 'SPACE'}/pages/${id}`;
-      const targets = pg.restricted ? [changeKeys[hero]!] : changeKeys.filter((_, i) => demo.changes[i]!.kind === 'direct');
+      const targets = pg.restricted ? [changeKeys[HERO]!] : changeKeys.filter((_, i) => demo.changes[i]!.kind === 'direct');
       for (const key of targets) await app.jira(`/rest/api/3/issue/${key}/remotelink`, { method: 'POST', body: { object: { url, title: pg.title } } });
     }
   }
@@ -167,7 +178,7 @@ export class DemoLoader {
     const mine = new Set(created.filter(c => c.type === 'issue' && c.key).map(c => c.key!));
     for (const k of await ledger.signedKeys()) if (mine.has(k)) await ledger.clearSignature(k);
     await ledger.removeDecisions(k => mine.has(k) || k.startsWith('EARLIER-'));
-    await this.kv.delete('demo:progress'); await this.kv.delete('demo:project');
+    await this.kv.delete('demo:progress'); await this.kv.delete('demo:project'); await this.kv.delete('demo:hero');
     return { deleted };
   }
 }

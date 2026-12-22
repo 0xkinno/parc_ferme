@@ -70,7 +70,8 @@ export function httpFor(w: World, actor: 'app' | string): Http {
     if (method === 'PUT' && /^\/rest\/api\/3\/issue\/[^/]+$/.test(p)) return json(204);
     if (method === 'POST' && p === '/rest/api/3/issue') { const id = String(++w.created); return json(201, { id, key: `SAF-${id}` }); }
     if (method === 'POST' && p === '/rest/api/3/issueLink') return json(201);
-    if (method === 'GET' && (m = /^\/rest\/api\/3\/project\/([^/]+)$/.exec(p))) return m[1] === 'PF' ? json(200, { id: '10000', key: 'PF' }) : json(404);
+    if (method === 'GET' && (m = /^\/rest\/api\/3\/project\/([^/]+)$/.exec(p))) return m[1] === 'PF' || (w as any).madeProjects?.includes(m[1]) ? json(200, { id: '10000', key: m[1] }) : json(404);
+    if (method === 'POST' && p === '/rest/api/3/project') { const b = init?.body as any; if (!b?.leadAccountId) return json(400); ((w as any).madeProjects ??= []).push(b.key); return json(201, { id: 10001, key: b.key }); }
     if (method === 'GET' && p === '/rest/api/3/search/jql') {
       const jql = decodeURIComponent(url.searchParams.get('jql') ?? '');
       const ids = /^id in \(([^)]*)\)/.exec(jql)?.[1];

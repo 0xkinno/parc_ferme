@@ -64,7 +64,7 @@ function LoadButton() {
       const pr = await call<{ step: string; done: number; total: number; finishedAt?: string; ok?: boolean; notes: string[] } | null>('demo.progress');
       if (isFailure(pr) || !pr) continue;
       setMsg(`${pr.step} (${pr.done} of ${pr.total})`);
-      if (pr.finishedAt) { setMsg(pr.ok === false ? pr.notes.join(' ') || 'The load failed.' : 'Loaded. Open PFD-111 from the project, then use the Parc Fermé panel.'); break; }
+      if (pr.finishedAt) { setMsg(pr.ok === false ? pr.notes.join(' ') || 'The load failed.' : `Loaded. Open ${pr.heroKey ?? 'the first change'} from the project, then use the Parc Fermé panel.`); break; }
     }
     setBusy(false);
   };

@@ -35,6 +35,8 @@ export function createTwg(p: Principal, cfg: TwgConfig): TwgPort {
         const res = await p.user.jira(`/rest/api/3/issue/${encodeURIComponent(id)}?fields=summary,issuetype,labels,components,assignee,reporter,issuelinks`);
         if (res.status !== 200) { skipped.push(`${id}:${res.status}`); continue; }          // the graph returned it but the signer cannot open it: not seen
         const i = parseIssue(res.body);
+        // Tasks Parc Fermé files itself are not part of what a change reaches, as in the app's own reach.
+        if (i.labels.includes('pf-reverify') || i.labels.includes('pf-access-request')) { skipped.push(`${i.key}:own-task`); continue; }
         nodes.push({ id: `issue/${i.id}`, kind: kindOf(i), key: i.key, title: i.summary, asil: asilOf(i.labels), owner: i.assignee, via: 'twg', visibility: 'SEEN', hop: 1 });
         edges.push({ from, to: `issue/${i.id}`, rel: 'links', via: 'twg' });
         for (const l of i.links) edges.push({ from: `issue/${i.id}`, to: `issue/${l.otherId}`, rel: l.type, via: 'twg' });

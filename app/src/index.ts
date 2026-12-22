@@ -2,7 +2,7 @@ import Resolver from '@forge/resolver';
 import { Queue } from '@forge/events';
 import { GATE, DEFAULT_POLICY, REFUSAL, INELIGIBLE, coverageSentence, hiddenSentence, type Policy } from '@parc-ferme/engine';
 import { appPrincipal, kv, principal } from './adapters/forge';
-import { createTwg } from '@parc-ferme/core';
+import { createTwg, QUERIES as QUERIES_ALL } from '@parc-ferme/core';
 import { runAsApp, runAsUser } from './adapters/twgRunner';
 import queryKeys from './adapters/queryKeys.json';
 import { createPublisher, onConnectionChange } from './connector/publisher';
@@ -275,6 +275,28 @@ export const opsHandler = async (req: { headers: Record<string, string[]>; body?
       if (b.action === 'request.create') return reply(200, await createRequest(p, kv, { changeKey: b.key, pageIds: b.pageIds, requester: b.requester, requesterName: b.requesterName }));
       const r = await approveRequest({ principal: { ...p, user: p.app }, kv, twg: null }, b.request, 'operator');
       return reply(200, r);
+    } catch (e) { return reply(200, fail(e)); }
+  }
+  if (b.action === 'trace.sim') {
+    // Reproduces a signer's panel trace on the server: the signer is the app with chosen pages hidden, and the graph answers one hop from REST.
+    const p = principal({ accountId: 'app', cloudId: b.cloudId, siteUrl: b.siteUrl });
+    try {
+      const hide: string[] = (b.hide ?? ['3178501']).map(String);
+      const blocked = (path: string) => hide.some(h => new RegExp(`/(pages|content)/${h}(\\b|/|\\?|$)`).test(path));
+      const user = { jira: p.app.jira, confluence: async (path: string, init?: any) => blocked(path) ? { status: 404, body: null } : p.app.confluence(path, init) };
+      const run = async (_name: string, q: string, params: any) => {
+        const id = String(params.item ?? params.id ?? '').split('/').pop();
+        if (q === 'links') { const r = await user.jira(`/rest/api/3/issue/${id}?fields=issuelinks`); return { rows: ((r.body?.fields?.issuelinks ?? []) as any[]).map(l => ({ other: { __typename: 'JiraIssue', id: `issue/${(l.inwardIssue ?? l.outwardIssue).id}` } })), partial: false }; }
+        if (q === 'remoteLinks') { const r = await user.jira(`/rest/api/3/issue/${id}/remotelink`); return { rows: ((r.body ?? []) as any[]).map(x => ({ link: { __typename: 'RemoteLink', webUrl: x.object?.url, title: x.object?.title } })), partial: false }; }
+        if (q === 'page') { const r = await user.confluence(`/wiki/api/v2/pages/${id}`); return { rows: r.status === 200 ? [{ p: { __typename: 'Page', title: r.body?.title } }] : [], partial: false }; }
+        return { rows: [], partial: false };
+      };
+      const fakeKeys = Object.fromEntries(Object.keys(QUERIES_ALL).map(k => [k, k]));
+      const sp = { ...p, user };
+      const t = await traceChange({ principal: sp, kv, twg: createTwg(sp, { keys: fakeKeys, run }) }, b.key);
+      const a = t.analysis; const c = a.coverage;
+      return reply(200, { key: b.key, coverage: c, sentence: coverageSentence(c), view: a.view, notes: t.notes,
+        nodes: a.nodes.filter(n => !['change', 'component', 'person', 'team'].includes(n.kind) || n.id !== `issue/${a.changeKey}`).map(n => `${n.visibility} ${n.kind} ${n.key ?? n.id} h${n.hop}`) });
     } catch (e) { return reply(200, fail(e)); }
   }
   if (b.action === 'unsign') {

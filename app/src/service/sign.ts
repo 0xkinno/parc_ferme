@@ -60,7 +60,10 @@ export async function mirror(p: Principal, ledger: Ledger, key: string, state: '
 
 async function createReverification(p: Principal, changeKey: string, a: Analysis) {
   const project = changeKey.split('-')[0]!;
-  const want = a.items.filter(i => i.impact === 'REVERIFY');
+  // One open re-verification task per item: signing again does not file duplicates.
+  const cur = await p.app.jira(`/rest/api/3/issue/${encodeURIComponent(changeKey)}?fields=issuelinks`);
+  const have = new Set<string>(((cur.body?.fields?.issuelinks ?? []) as any[]).map(l => (l.inwardIssue ?? l.outwardIssue)?.fields?.summary).filter(Boolean));
+  const want = a.items.filter(i => i.impact === 'REVERIFY' && !have.has(REVERIFY_SUMMARY(a.nodes.find(n => n.id === i.nodeId)?.key ?? '', changeKey)));
   const out: Array<{ key: string; for: string }> = [];
   await pool(want, 4, async i => {
     const node = a.nodes.find(n => n.id === i.nodeId);

@@ -82,7 +82,7 @@ export async function traceChange(deps: TraceDeps, changeKey: string, policyOver
             nodes: [...signerRaw.nodes, ...deeper.map(n => toNode(n, 'SEEN', n.kind === 'page' ? 'confluence' : 'jira'))],
             edges: [...signerRaw.edges, ...own.edges],
           };
-          notes.push(noRows ? 'Teamwork Graph returned no linked work items, so linked items were read from Jira as you.' : `Teamwork Graph answers one hop. ${deeper.length} items further out were read from Jira as you.`);
+          notes.push(noRows ? 'Teamwork Graph returned no linked work items, so linked items were read from Jira as you.' : `Teamwork Graph answers one hop and returned ${signerRaw.nodes.length - deeper.length - 1} linked items. ${deeper.length} more that you can open were read from Jira as you.`);
         }
       }
       if (t.detail?.length) notes.push(`Graph rows not used: ${t.detail.join(', ')}.`);

@@ -71,7 +71,8 @@ export async function traceChange(deps: TraceDeps, changeKey: string, policyOver
       signerRaw = { nodes: [toNode(change, 'SEEN', 'jira'), ...t.nodes.filter(n => n.id !== appReach.changeId)], edges: t.edges };
       view = 'TWG';
       // The graph answers one hop. Items two or more hops out are read from the person's own Jira and Confluence view, which is exactly what they can open.
-      const noRows = !!t.counts && (t.counts.linksOut ?? 0) + (t.counts.linksIn ?? 0) === 0;
+      // No usable linked work items from the graph: either no rows, or only tasks Parc Fermé filed itself.
+      const noRows = !!t.counts && ((t.counts.linksOut ?? 0) + (t.counts.linksIn ?? 0) === 0 || t.counts.graphIssueNodes === 0);
       const own = await userReachP;
       const oneHop = signerRaw.nodes.every(n => (n.hop ?? 1) <= 1);
       if (own && (noRows || oneHop)) {

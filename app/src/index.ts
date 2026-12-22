@@ -286,7 +286,7 @@ export const opsHandler = async (req: { headers: Record<string, string[]>; body?
       const user = { jira: p.app.jira, confluence: async (path: string, init?: any) => blocked(path) ? { status: 404, body: null } : p.app.confluence(path, init) };
       const run = async (_name: string, q: string, params: any) => {
         const id = String(params.item ?? params.id ?? '').split('/').pop();
-        if (q === 'links') { const r = await user.jira(`/rest/api/3/issue/${id}?fields=issuelinks`); return { rows: ((r.body?.fields?.issuelinks ?? []) as any[]).map(l => ({ other: { __typename: 'JiraIssue', id: `issue/${(l.inwardIssue ?? l.outwardIssue).id}` } })), partial: false }; }
+        if (q === 'links') { const r = await user.jira(`/rest/api/3/issue/${id}?fields=issuelinks`); return { rows: ((r.body?.fields?.issuelinks ?? []) as any[]).filter(l => b.allLinks || l.type?.name === 'Relates').map(l => ({ other: { __typename: 'JiraIssue', id: `issue/${(l.inwardIssue ?? l.outwardIssue).id}` } })), partial: false }; }
         if (q === 'remoteLinks') { const r = await user.jira(`/rest/api/3/issue/${id}/remotelink`); return { rows: ((r.body ?? []) as any[]).map(x => ({ link: { __typename: 'RemoteLink', webUrl: x.object?.url, title: x.object?.title } })), partial: false }; }
         if (q === 'page') { const r = await user.confluence(`/wiki/api/v2/pages/${id}`); return { rows: r.status === 200 ? [{ p: { __typename: 'Page', title: r.body?.title } }] : [], partial: false }; }
         return { rows: [], partial: false };

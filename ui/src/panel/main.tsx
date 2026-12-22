@@ -137,7 +137,7 @@ function App() {
         <tbody>
           {rows.length === 0 && <tr><td colSpan={5} className="muted">Nothing is connected to this change yet.</td></tr>}
           {rows.map(n => {
-            const d = decisions[n.id]; const hidden = n.visibility !== 'SEEN'; const g = grantFor(n.id);
+            const d = decisions[n.id]; const hidden = n.visibility === 'HIDDEN_FROM_YOU' || n.visibility === 'SCOPE_GAP'; const g = grantFor(n.id);
             return (
               <tr key={n.id} className={hidden ? 'hiddenRow' : undefined}>
                 <td>{hidden ? 'Held by someone else' : <><span className="mono">{n.key ?? ''}</span> {n.title}</>}{!hidden && n.asil && n.asil !== 'QM' && <> <span className="pill plain">ASIL {n.asil}</span></>}</td>

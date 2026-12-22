@@ -27,12 +27,12 @@ export function ReachMap({ nodes, edges, changeKey }: { nodes: MapNode[]; edges:
     return pos;
   }, [nodes]);
   const lines = edges.filter(e => placed.has(e.from) && placed.has(e.to));
-  const held = nodes.filter(n => n.visibility !== 'SEEN').length;
+  const held = nodes.filter(n => n.visibility === 'HIDDEN_FROM_YOU').length;
   return (
     <svg className="map" viewBox="0 0 360 360" role="img" aria-label={`Map of ${placed.size - 1} items connected to ${changeKey}${held ? `, ${held} held by someone else` : ''}`}>
       {RINGS.slice(1).map(r => <circle key={r} className="ring" cx={180} cy={180} r={r} />)}
       {lines.map((e, k) => { const a = placed.get(e.from)!, b = placed.get(e.to)!; return <line key={k} className="edge" style={{ ['--i' as string]: k }} x1={a.x} y1={a.y} x2={b.x} y2={b.y} />; })}
-      {[...placed.values()].filter(p => p.n.kind !== 'change').map(({ x, y, n, i }) => n.visibility === 'SEEN'
+      {[...placed.values()].filter(p => p.n.kind !== 'change').map(({ x, y, n, i }) => n.visibility !== 'HIDDEN_FROM_YOU'
         ? <circle key={n.id} className="node" style={{ ['--i' as string]: i }} cx={x} cy={y} r={n.kind === 'requirement' ? 7 : 5.5} fill={COLOR[n.kind] ?? '#6B7280'}><title>{`${n.kind}: ${n.key ?? n.title ?? ''}`}</title></circle>
         : <circle key={n.id} className="held" style={{ ['--i' as string]: i }} cx={x} cy={y} r={7.5}><title>Held by someone else. Ask for access.</title></circle>)}
       <circle className="core" cx={180} cy={180} r={9}><title>{changeKey}</title></circle>

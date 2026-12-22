@@ -121,7 +121,7 @@ modules:
       name: Trace a change
       function: actTrace
       actionVerb: GET
-      description: Traces a change request through Teamwork Graph as the person asking
+      description: Traces a change request as the person asking, Teamwork Graph first and Jira when the graph returns no links,
         and returns its reach, what that person can and cannot see, and the
         draft analysis.
       inputs:

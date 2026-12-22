@@ -166,7 +166,7 @@ const App = () => {
           <div className="hero-copy">
             <p className="kicker">01 / Automotive functional safety, in Jira</p>
             <h1>Every change to a car's software, traced before anyone signs.</h1>
-            <p className="sub">Parc Fermé gives automotive safety engineers the context to ship with confidence: assign a change to Scrutineer in Jira, and Teamwork Graph shows the signer everything it reaches, including what is hidden from them, before the change can leave parc fermé.</p>
+            <p className="sub">Parc Fermé gives automotive safety engineers the context to ship with confidence: assign a change to Scrutineer in Jira, and the signer sees everything it reaches, with a count of what is hidden from them, before the change can leave parc fermé.</p>
             <div className="ctas"><a className="btn primary" href={install}>Install in Jira</a><a className="btn ghost" href="#try">Try it in your browser</a></div>
           </div>
           <div className="hero-art"><HeroCar /></div>
@@ -207,7 +207,7 @@ const App = () => {
             <h2>Four steps, one person signs.</h2>
             <div className="quad">
               <Glow n="01" icon={Icon.assign} title="Assign" text="Assign the change to Scrutineer in Jira, like a colleague. It traces, drafts the analysis and routes it to someone allowed to sign. It never signs." />
-              <Glow n="02" icon={Icon.trace} title="Trace, as you" text="Teamwork Graph is read as the signer. The app reads its own reach separately. Every item is marked seen, hidden from you, or not yet in the graph." />
+              <Glow n="02" icon={Icon.trace} title="Trace, as you" text="The change is read as the signer: Teamwork Graph is asked first, and Jira when it returns no links. The app reads its own reach separately. Every item is marked seen, hidden from you, or not yet in the graph." />
               <Glow n="03" icon={Icon.ask} title="Ask for access" text="A held item gets a way forward: ask its owner for access, or ask someone who can see it to co-sign. Approval is recorded and sealed." />
               <Glow n="04" icon={Icon.sign} title="Sign, then the gate" text="Sign against a SHA-256 of what you saw. Re-verification tasks are filed. The workflow gate holds the change if anything moves after." />
             </div>
@@ -249,7 +249,7 @@ const App = () => {
             <p className="kicker">07 / Built on Atlassian</p>
             <h2>The graph answers as the person. That is the point.</h2>
             <div className="prims">
-              <a href={`${REPO}/blob/main/core/src/queries.ts`}><b>Teamwork Graph</b><span>Persisted queries read the trace as the signer. A connector writes signed decisions back.</span></a>
+              <a href={`${REPO}/blob/main/core/src/queries.ts`}><b>Teamwork Graph</b><span>Read as the signer: the teams that decide who may sign. A connector writes signed decisions back.</span></a>
               <a href={`${REPO}/blob/main/web/api/a2a.ts`}><b>Forge remote agent</b><span>Scrutineer, assignable in Jira over A2A, served from Vercel.</span></a>
               <a href={`${REPO}/blob/main/app/manifest.yml`}><b>Rovo</b><span>Steward with {facts.forge.rovoActions} actions and a skill, on the same engine.</span></a>
               <a href={`${REPO}/blob/main/docs/MCP.md`}><b>MCP</b><span>The same tools for coding agents outside Jira.</span></a>

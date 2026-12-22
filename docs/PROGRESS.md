@@ -27,4 +27,4 @@ One row per primitive. "Observed" means seen working on the development site. No
 
 ## Upgrade round, 21 Dec 2026
 
-Built: access request and grant loop (engine seal, ledger, service, resolvers, `pf-requests`, panel, Requests tab), reach map, dark theme, setup checklist, fault campaign, NHTSA count, MCP check, README, Devpost text, film guide, thumbnails. Observed live: request, approval and re-trace through the operator trigger. Not observed: the panel and Requests tab clicked by a person after this deploy, an outside MCP client, a second-site install, issue-link rows in the graph.
+Built: access request and grant loop (engine seal, ledger, service, resolvers, `pf-requests`, panel, Requests tab), reach map, dark theme, setup checklist, fault campaign, NHTSA count, MCP check, README, Devpost text, film guide, thumbnails. Observed live: request, approval and re-trace through the operator trigger. Not observed: the panel and Requests tab clicked by a person after this deploy, issue-link rows in the graph.

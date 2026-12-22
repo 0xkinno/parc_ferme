@@ -1,6 +1,6 @@
 # Parc Fermé
 
-**Parc Fermé gives automotive safety engineers the context to ship with confidence: assign a change to Scrutineer in Jira, and Teamwork Graph shows the signer everything it reaches, including what is hidden from them, before the change can leave parc fermé.**
+**Parc Fermé gives automotive safety engineers the context to ship with confidence: assign a change to Scrutineer in Jira, and the signer sees everything it reaches, with a count of what is hidden from them, before the change can leave parc fermé.**
 
 > **In plain words:** when a software change to a car reaches a safety function, one engineer signs that they checked everything it touches. Parc Fermé is the Jira app that shows them what they cannot see, and holds the change until they have. *Parc fermé* is the sealed area where a race car waits, untouched, until the stewards release it.
 
@@ -41,21 +41,25 @@ In June 2025 a software update meant to fix a Volvo's rearview camera left some 
 
 The functional safety manager and the change author at a carmaker or a supplier, working under ISO 26262 (the automotive functional safety standard, where ASIL D is the strictest level) and UN R156 (software updates), with the safety case in Jira and Confluence. The hidden part is real: ISO 26262-8 clause 5 splits development between the vehicle maker and its suppliers, and each side holds work the other cannot open. The person who signs is a person. Everyone else on the change, human or agent, helps them see.
 
+Suspect-link tools mark work that was verified against text that later changed. Parc Fermé answers a different question: what the person signing could not see.
+
 UN R156 has required a certified software update management system for every new vehicle registered in the EU since July 2024 ([Regulation (EU) 2019/2144](https://eur-lex.europa.eu/eli/reg/2019/2144/oj)). Safety and requirements apps for Jira already sell to these teams. Parc Fermé does three things those apps do not: it reads the trace **as the signer** and counts what they cannot see, it gives a held item **a way forward** instead of a dead end, and it **seals what the signer saw** into a signature that a workflow gate enforces.
 
 ## What it does
 
 1. **Assign.** A change is assigned to an agent called **Scrutineer** (a Forge remote agent on Vercel), like a colleague. It traces, drafts the impact analysis and routes it to someone allowed to sign. It never signs.
-2. **Trace, as you.** The **Jira issue panel** reads the trace through **Teamwork Graph** as the signer, reads the app's own reach through Jira and Confluence separately, and marks every item.
+2. **Trace, as you.** The **Jira issue panel** reads the change as the signer. It asks **Teamwork Graph** first and reads linked work items from Jira as the signer when the graph returns none. It reads the app's own reach separately, and marks every item.
 3. **Ask.** A held item gets **Ask for access** and **Ask someone who can see it to co-sign**. The **release room**, a Jira page for each release, has a Requests tab where the safety lead approves.
 4. **Sign.** The signature binds a hash of the trace, the decisions and any access grant, kept in **Forge storage and entity properties**. Re-verification tasks are filed as Jira work items.
 5. **Hold.** A **workflow validator** keeps the change in parc fermé until a current signature exists, and holds it again if the change reaches anything new. A Rovo chat agent called **Steward** answers the same questions in chat and over **MCP**.
 
 ## Why Teamwork Graph, and why it has to be read as you
 
-Teamwork Graph answers as the person who asks. For most apps that is a limit. For a safety signature it is the whole point: a signature is only as good as what the signer could see, and the graph is the one place that can tell them.
+Teamwork Graph answers as the person who asks. For most apps that is a limit. For a safety signature it is the whole point: a signature is only as good as what the signer could see.
 
-An empty answer cannot tell "nothing is there" from "not for you". So Parc Fermé asks twice: once as the signer, through the graph, and once as the app, which can reach everything. The engine reconciles the two and names the gap. Signing is refused while anything is hidden.
+What the graph does live today: it answers which teams people belong to, which decides who is independent enough to sign, and it receives each signed decision through a connector. Linked work items are read from Jira as the signer when the graph returns none, and the trace names its source.
+
+An empty answer cannot tell "nothing is there" from "not for you". So Parc Fermé asks twice: once as the signer, through the graph or Jira, and once as the app, which can reach everything. The engine reconciles the two and names the gap. Signing is refused while anything is hidden.
 
 | Verdict | What it means | What you can do |
 |---|---|---|
@@ -72,7 +76,7 @@ Each persisted query, what it reads and when it was observed is in [docs/SDK_SUR
 flowchart LR
   A[Change in Jira] --> S[Scrutineer, remote agent over A2A]
   A --> P[Signer's panel]
-  P --> V[(Signer view: Teamwork Graph, as the person)]
+  P --> V[(Signer view: read as the person, graph then Jira)]
   S --> R[(App reach: Jira and Confluence, as the app)]
   V --> C{Reconcile}
   R --> C
@@ -100,7 +104,7 @@ snapshotHash = SHA-256( what the signer could see )      reachHash = SHA-256( wh
 | `rovo:agentConnector` | Scrutineer, assignable in Jira, A2A on Vercel | [`web/api/a2a.ts`](web/api/a2a.ts) |
 | `rovo:agent`, 9 actions, skill, MCP | Steward and its tools | [`app/manifest.yml`](app/manifest.yml) |
 | Teamwork Graph connector | Writes signed decisions back | [`app/src/connector/publisher.ts`](app/src/connector/publisher.ts) |
-| Persisted Teamwork Graph queries | The trace as the signer | [`core/src/queries.ts`](core/src/queries.ts) |
+| Persisted Teamwork Graph queries | Teams and links, asked as the signer | [`core/src/queries.ts`](core/src/queries.ts) |
 | Forge storage, entity properties | The ledger | [`core/src/ledger.ts`](core/src/ledger.ts) |
 
 ## Measured
@@ -122,10 +126,10 @@ Every number in this file is generated into [`docs/FACTS.json`](docs/FACTS.json)
 | Install from the public link on a second site | Observed: installed for Jira and Confluence on a separate developer site owned by a second account |
 | Scrutineer assigned on a real change over A2A | Observed live, [EVIDENCE](docs/EVIDENCE.md) |
 | Steward running `pf-trace` in Rovo chat | Observed live |
-| Teamwork Graph linked work items, read as the signer | Answers one hop on this site; deeper items are read from Jira as the signer, and the panel says which |
+| Teamwork Graph linked work items, read as the signer | Asked first on every trace. When the graph returns none, they are read from Jira as the signer, and the trace says so |
 | Teamwork Graph teams for independence | Observed live: two Atlassian teams, read through Teamwork Graph as the signer, decide who is independent enough to sign. With no teams, it falls back to Jira groups and the panel says so |
 | Decision connector | Connected, decisions accepted; "Decided before" is served from the ledger |
-| Outside MCP client | Observed live: an outside client on the official MCP SDK signed in with OAuth, listed the 6 tools and ran `pf-trace` on PFD-111 (27 of 27); the claude.ai connector returned the same answer and hash, [MCP](docs/MCP.md) |
+| Outside MCP client | Observed live: an outside client on the official MCP SDK signed in with OAuth, listed the 6 tools and ran `pf-trace` on PFD-111 (27 of 27); Claude, a second outside client, called it again through the Atlassian MCP server on the development app and got the same answer and hash, [EVIDENCE](docs/EVIDENCE.md), [MCP](docs/MCP.md) |
 
 It will not sign for anyone, never lets a hidden item through and does not claim certification. It records a decision and exactly what the person who made it could see.
 

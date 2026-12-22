@@ -62,7 +62,7 @@ export async function traceChange(deps: TraceDeps, changeKey: string, policyOver
   if (!appReach) throw new TraceError('NOT_FOUND', `No work item ${changeKey}.`);
 
   // Signer view: Teamwork Graph as the signer when it answers, else Jira and Confluence as the signer.
-  let view: 'TWG' | 'REST' = 'REST';
+  let view: Analysis['view'] = 'REST';
   let signerRaw: { nodes: TraceNode[]; edges: TraceEdge[] } | undefined;
   if (twg) {
     try {
@@ -86,6 +86,8 @@ export async function traceChange(deps: TraceDeps, changeKey: string, policyOver
           notes.push(noRows ? 'Teamwork Graph returned no linked work items, so linked items were read from Jira as you.' : `Teamwork Graph answers one hop and returned ${signerRaw.nodes.length - deeper.length - 1} linked items. ${deeper.length} more that you can open were read from Jira as you.`);
         }
       }
+      // The label names the real source: when no linked item came from the graph, the view is Jira's, not the graph's.
+      if (!signerRaw.nodes.some(n => n.id !== appReach.changeId && n.via === 'twg')) view = 'Jira (graph returned no rows)';
       if (t.detail?.length) notes.push(`Graph rows not used: ${t.detail.join(', ')}.`);
       if (t.counts) notes.push(`Teamwork Graph rows: ${Object.entries(t.counts).map(([k, v]) => `${k} ${v}`).join(', ')}.`);
     } catch (e) { notes.push(`Teamwork Graph unavailable: ${(e as Error).message}`); }
@@ -113,7 +115,7 @@ export async function traceChange(deps: TraceDeps, changeKey: string, policyOver
 
   // A kind the graph returned nothing of is a scope gap only when the signer can open such an item.
   const zero = new Set<NodeKind>();
-  if (view === 'TWG') {
+  if (view !== 'REST') {
     for (const k of ['requirement', 'verification', 'page', 'code'] as NodeKind[]) {
       const graphCount = signer.nodes.filter(n => n.kind === k && n.id !== appReach.changeId).length;
       const reachable = missing.filter(n => n.kind === k);

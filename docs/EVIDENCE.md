@@ -10,7 +10,7 @@ Numbers in the README and proof come from `docs/FACTS.json` and `measure/out/ope
 
 Steward, opened from Rovo chat on the development site, was asked "Trace PFD-111". It called the `pf-trace` action as the signed-in owner and returned: ASIL max D, independence required I3, status Signed, coverage 27 of 27 (0 hidden, 0 not yet in graph), impact summary 5 REVERIFY, 23 REVIEW, 0 NOT_AFFECTED, and a table of the 28 connected items (requirements with ASIL, tests, code, pages, a component, an earlier decision). It is the same engine the panel and the gate use.
 
-Not observed: the same tools from an outside MCP client. The client connected over OAuth and then failed listing tools with a protocol error before any call; the manifest follows the documented `rovo:mcp` shape.
+Observed 22 Dec 2026 17:29 UTC: pf-trace on PFD-111 called through the Atlassian MCP server from an outside MCP client (Claude, development app tools): 27 of 27 seen, ASIL D, I3, 5 REVERIFY, 22 REVIEW, snapshotHash 61d4ec3304278ab4904dde9d1c8f04a3c83c2d5ac58848e3c1d8344d29155890.
 
 ## Live fault campaign (21 Dec 2026)
 

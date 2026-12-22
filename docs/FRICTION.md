@@ -44,3 +44,7 @@ The Forge MCP address answers an unauthenticated call with 401 and an OAuth poin
 2. Through the MCP server's own endpoints (`/v1/register`, `/v1/authorize`): the client approval page and the site picker opened; choosing the site ended at "Something went wrong".
 
 Inside Atlassian the same tools run: Steward's `pf-trace` answered on PFD-111 in Rovo chat. The outside path is reported here as it was seen.
+
+## Linked work items: the graph returned zero rows, 2026-12-22
+
+A live `pf-trace` on PFD-111, development app, 17:29 UTC and again at about 17:35 UTC, reported `linksOut 0, linksIn 0, remoteLinks 0, graphIssueNodes 0` from Teamwork Graph for a change that has linked work items, pages and commits in Jira. Every linked item was read from Jira and Confluence as the signer. The trace used to label that view `TWG`; it now says `Jira (graph returned no rows)`. Production was not measured: the production install is on a second site, where PFD-111 does not exist, and the graph can only be read by a signed-in person.

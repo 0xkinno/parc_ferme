@@ -34,11 +34,12 @@ Around that loop:
 
 ## How we built it
 
-Design principle: the graph is read as the person who signs; the app's own reach is read separately; the gap between them is the product.
+Design principle: the change is read as the person who signs; the app's own reach is read separately; the gap between them is the product.
 
 | Job | Atlassian part | Read as | Why |
 |---|---|---|---|
-| Trace what a change reaches | Teamwork Graph persisted Cypher queries | The signer | A signature is only as good as what the signer could see |
+| Trace what a change reaches | Teamwork Graph persisted queries first; Jira and Confluence when the graph returns no links | The signer |
+| Decide who is independent enough to sign | Teamwork Graph teams | The signer | A signature is only as good as what the signer could see |
 | Know everything that exists | Jira and Confluence REST | The app | Without it, an empty answer cannot tell "nothing" from "not for you" |
 | Assign and draft | Forge remote agent (`rovo:agentConnector`), A2A 1.0 on Vercel | The app | Scrutineer works like a colleague and never signs |
 | Sign and keep the record | Forge storage, entity properties, a custom field | The app | The signature binds a SHA-256 of the canonical trace |
@@ -53,7 +54,7 @@ What we left out on purpose: no model decides anything a signature depends on. A
 ## Challenges we ran into
 
 - Teamwork Graph queries run only as a user, never as the app. So the agent and the panel read different things, and we built the reconciliation that compares them.
-- On our site the graph answers linked work items one hop deep, and at first returned the app's own re-verification tasks as if they were part of the change. We now skip the app's own tasks, read deeper hops from Jira as the signer, and say so in the panel.
+- The graph does not always return linked work items. When it returns none, we read them from Jira as the signer, and the trace names Jira as its source.
 - The graph once listed a restricted page as visible to a person whose own read gets a 404. A page from the graph now counts as seen only after the person's own read opens it.
 - Hiding a page from the person who installed the app is what lets one judge see 26 of 27. Making the app the only reader means even a site admin gets a 404.
 - A resolver stops at 25 seconds. A sequential walk of 67 linked items took 22 seconds; batching made it 2.5.
@@ -78,7 +79,7 @@ A real supplier and vehicle maker pair on two sites; commit hops from Bitbucket 
 
 ## Status
 
-Observed live on the development site and deployed to production: the panel, release room, ask, approve, automatic re-trace, sign, gate, Scrutineer assigned over A2A, Steward in Rovo chat, connector push. Teamwork Graph answers linked work items one hop on our site; deeper items are read from Jira as the signer. An outside MCP client signed in with OAuth, listed the tools and ran pf-trace on PFD-111. The public install link installed Jira and Confluence on a second developer site owned by another account. The app is not eligible for Runs on Atlassian because it uses a remote.
+Observed live on the development site and deployed to production: the panel, release room, ask, approve, automatic re-trace, sign, gate, Scrutineer assigned over A2A, Steward in Rovo chat, connector push. Teamwork Graph teams decide who is independent enough to sign; linked work items are read from Jira as the signer when the graph returns none. An outside MCP client signed in with OAuth, listed the tools and ran pf-trace on PFD-111. The public install link installed Jira and Confluence on a second developer site owned by another account. The app is not eligible for Runs on Atlassian because it uses a remote.
 
 ## Built with
 
@@ -93,16 +94,16 @@ Forge, Rovo, Teamwork Graph, Jira, Confluence, TypeScript, React, Vite, Framer M
 
 ## Bonus prize write-ups
 
-**Teamwork Graph.** The trace is read through persisted Cypher queries as the signer (`core/src/queries.ts`, `core/src/twg.ts`), reconciled against the app's REST reach (`engine/src/coverage.ts`), and signed decisions are written back through a Teamwork Graph connector (`app/src/connector/publisher.ts`). The graph's per-person answer is the core of the product: it is how the signer learns what they could not see.
+**Teamwork Graph.** Two parts are live. The graph's teams, read as the signer, decide who is independent enough to sign (`core/src/twg.ts`), and each signed decision is written back through a Teamwork Graph connector (`app/src/connector/publisher.ts`). Every trace also asks the graph for linked work items first (`core/src/queries.ts`); when it returns none, they are read from Jira as the signer, and the trace says so.
 
 **Agents.** Scrutineer is a Forge remote agent (`rovo:agentConnector`, `web/api/a2a.ts`) assignable on a Jira work item. It verifies the Forge token, traces, drafts and routes, reporting progress as A2A task states. Steward (`rovo:agent` in `app/manifest.yml`) answers with 9 actions and a skill. Neither signs.
 
-**MCP.** Steward's tools are exposed over MCP for coding agents (`skills/parc-ferme/SKILL.md`, `scripts/mcp-check.mjs`, `docs/MCP.md`), so a developer asks "what does my change reach, and who may sign" from their editor with the same engine.
+**MCP.** Six tools are exposed through the Atlassian MCP server (`rovo:mcp`, `docs/MCP.md`), with a skill for coding agents (`skills/parc-ferme/SKILL.md`). Observed live on 22 Dec 2026, on the development app: Claude, as an outside MCP client, ran `pf-trace` on PFD-111 and got 27 of 27 seen, ASIL D, 5 to re-verify and 22 to review, with the same snapshot hash our own SDK client received.
 
 ## Testing instructions
 
 1. Install from the link above on a Jira and Confluence site where you are a site admin.
-2. Open **Apps, Parc Fermé** (the release room). Press **Load the safety case** and wait about a minute. The **Setup** tab is a checklist that ticks itself; two optional admin steps make the graph view richer: in admin.atlassian.com, Connected apps, Parc Fermé, connect the *Parc Fermé decisions* connector and turn on *Expose tools to MCP-compatible apps*.
+2. Open **Apps, Parc Fermé** (the release room). Press **Load the safety case** and wait about a minute. The **Setup** tab is a checklist that ticks itself; two optional admin steps turn on decision write-back and outside tools: in admin.atlassian.com, Connected apps, Parc Fermé, connect the *Parc Fermé decisions* connector and turn on *Expose tools to MCP-compatible apps*.
 3. Open the change the room names when the load finishes (`PFD-111` on our site). The Parc Fermé panel shows **26 of 27** and Sign refused.
 4. Press **Ask for access**. In the release room open **Requests** and press **Approve as safety lead**.
 5. Return to `PFD-111`: within a few seconds it shows **27 of 27**. Decide each item and sign.

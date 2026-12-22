@@ -1,6 +1,6 @@
 ---
 name: change-impact
-description: Trace a safety change request through Teamwork Graph, report what the asker can and cannot see, and say who may sign.
+description: Trace a safety change request as the person asking, report what the asker can and cannot see, and say who may sign.
 ---
 
 # Change impact

@@ -14,7 +14,7 @@ Parc Fermé declares five tools in the manifest (`pf-trace`, `pf-find`, `pf-expl
 | Tool listing from that client | `ProtocolError` | see docs/FRICTION.md, MCP section |
 | The same tool through Rovo | `pf-trace` ran on PFD-111 and answered with 27 of 27, 5 re-verify, 23 review | docs/EVIDENCE.md, Rovo agent action |
 
-So the tools are real and callable inside Atlassian's own agent. An outside client has been seen to authorise and then fail at the listing step. That failure has not been traced to this app, and it is reported as it was seen.
+The listing failure came before the site admin allowed external MCP access. After that setting, outside clients list and call the tools, as recorded below.
 
 ## Observed, 2026-12-22: an outside client end to end
 

@@ -20,6 +20,13 @@ describe('graph returns no issue links', () => {
     expect(t.analysis.nodes.filter(n => n.kind === 'requirement').length).toBe(2);
     expect(t.analysis.coverage.hiddenByKind).toMatchObject({ page: 1 });
     expect(t.notes.join(' ')).toContain('read from Jira as you');
+    expect(t.analysis.view).toBe('TWG');
+    // Nothing at all from the graph: the view is labelled as Jira's, and what the signer sees and signs does not change.
+    const d = deps(); const graph = d.twg!;
+    const none = await traceChange({ ...d, twg: { ...graph, trace: async () => ({ nodes: [], edges: [], counts: { linksOut: 0, linksIn: 0, remoteLinks: 0, graphIssueNodes: 0 } }) } as typeof graph }, 'SAF-1');
+    expect(none.analysis.view).toBe('Jira (graph returned no rows)');
+    expect(none.analysis.nodes.some(n => n.via === 'twg')).toBe(false);
+    expect(none.analysis.coverage).toMatchObject({ hiddenByKind: t.analysis.coverage.hiddenByKind, seen: t.analysis.coverage.seen });
   });
 });
 

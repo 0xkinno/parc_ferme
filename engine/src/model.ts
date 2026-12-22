@@ -8,6 +8,9 @@ export type Independence = 'I0' | 'I1' | 'I2' | 'I3';
 export type Via = 'twg' | 'jira' | 'confluence' | 'connector';
 export type ImpactState = 'REVERIFY' | 'REVIEW' | 'NOT_AFFECTED';
 
+/** Where the signer's linked items came from: the graph, Jira and Confluence because the graph answered with nothing, or Jira and Confluence because it did not answer. */
+export type TraceView = 'TWG' | 'Jira (graph returned no rows)' | 'REST';
+
 export interface TraceNode {
   id: string;
   kind: NodeKind;
@@ -50,7 +53,7 @@ export interface Analysis {
   independenceRequired: Independence;
   eligibleSigners: string[];
   snapshotHash: string;
-  view: 'TWG' | 'REST';
+  view: TraceView;
 }
 
 export interface Signature {
@@ -61,7 +64,7 @@ export interface Signature {
   reachHash: string;
   independence: Independence;
   statement: string;
-  view: 'TWG' | 'REST';
+  view: TraceView;
   /** Items that became visible to the signer through an approved access request. Each carries a seal over its own fields and this signature's snapshot hash. */
   accessGrants?: AccessGrant[];
 }

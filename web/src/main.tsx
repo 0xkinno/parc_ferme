@@ -40,7 +40,7 @@ function useReplay(who: Who, granted: boolean) {
   return { ...out, hash };
 }
 
-const FILM = '__FILM_LINK__';
+const FILM = 'https://youtu.be/YlrNRFYjaU8';
 const FILM_READY = !FILM.startsWith('__');
 const KIND_COLOR: Record<string, string> = { requirement: '#2F6FED', verification: '#1F9D63', code: '#6B7280', page: '#0E9AA7', decision: '#8B5CF6', component: '#A78B5F' };
 const KIND_NAME: Record<string, string> = { requirement: 'Requirement', verification: 'Test', code: 'Code', page: 'Page' };

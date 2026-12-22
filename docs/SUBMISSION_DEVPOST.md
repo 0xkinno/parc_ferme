@@ -78,7 +78,7 @@ A real supplier and vehicle maker pair on two sites; commit hops from Bitbucket 
 
 ## Status
 
-Observed live on the development site and deployed to production: the panel, release room, ask, approve, automatic re-trace, sign, gate, Scrutineer assigned over A2A, Steward in Rovo chat, connector push. Teamwork Graph answers linked work items one hop on our site; deeper items are read from Jira as the signer. Not yet observed: an outside MCP client listing tools. The app is not eligible for Runs on Atlassian because it uses a remote.
+Observed live on the development site and deployed to production: the panel, release room, ask, approve, automatic re-trace, sign, gate, Scrutineer assigned over A2A, Steward in Rovo chat, connector push. Teamwork Graph answers linked work items one hop on our site; deeper items are read from Jira as the signer. An outside MCP client signed in with OAuth, listed the tools and ran pf-trace on PFD-111. The public install link installed Jira and Confluence on a second developer site owned by another account. The app is not eligible for Runs on Atlassian because it uses a remote.
 
 ## Built with
 

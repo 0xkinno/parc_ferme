@@ -119,12 +119,13 @@ Every number in this file is generated into [`docs/FACTS.json`](docs/FACTS.json)
 | | State, 2026-12-22 |
 |---|---|
 | Panel, release room, ask, approve, re-trace, sign, gate, ledger | Observed live on the development site, and deployed to production |
+| Install from the public link on a second site | Observed: installed for Jira and Confluence on a separate developer site owned by a second account |
 | Scrutineer assigned on a real change over A2A | Observed live, [EVIDENCE](docs/EVIDENCE.md) |
 | Steward running `pf-trace` in Rovo chat | Observed live |
 | Teamwork Graph linked work items, read as the signer | Answers one hop on this site; deeper items are read from Jira as the signer, and the panel says which |
 | Teamwork Graph teams for independence | Observed live: two Atlassian teams, read through Teamwork Graph as the signer, decide who is independent enough to sign. With no teams, it falls back to Jira groups and the panel says so |
 | Decision connector | Connected, decisions accepted; "Decided before" is served from the ledger |
-| Outside MCP client | Authorises; listing tools not yet observed from outside, [MCP](docs/MCP.md) |
+| Outside MCP client | Observed live: an outside client on the official MCP SDK signed in with OAuth, listed the 6 tools and ran `pf-trace` on PFD-111 (27 of 27); the claude.ai connector returned the same answer and hash, [MCP](docs/MCP.md) |
 
 It will not sign for anyone, never lets a hidden item through and does not claim certification. It records a decision and exactly what the person who made it could see.
 

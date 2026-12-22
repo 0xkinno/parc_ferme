@@ -16,6 +16,20 @@ Parc Fermé declares five tools in the manifest (`pf-trace`, `pf-find`, `pf-expl
 
 So the tools are real and callable inside Atlassian's own agent. An outside client has been seen to authorise and then fail at the listing step. That failure has not been traced to this app, and it is reported as it was seen.
 
+## Observed, 2026-12-22: an outside client end to end
+
+After the site admin enabled external MCP access for Parc Fermé (Atlassian Administration, Apps, Sites, the site, Connected apps, Parc Fermé, Tools), an outside client built on the official MCP SDK (`scripts/mcp-client.mjs`) registered itself, signed in with OAuth 2.1 and PKCE as the site owner, and called the gateway:
+
+```
+tools/list                 170 ms    6 tools: pf-trace, pf-find, pf-explain, pf-signers, pf-requests, pf-release
+tools/call pf-trace       5315 ms    {"key":"PFD-111"}
+  coverage   You can see 27 of 27 connected items.   complete: true
+  impact     REVERIFY 5, REVIEW 22, NOT_AFFECTED 0
+  snapshot   61d4ec3304278ab4904dde9d1c8f04a3c83c2d5ac58848e3c1d8344d29155890
+```
+
+The claude.ai custom connector, connected to the same address, ran `pf-trace` on PFD-111 the same day and returned the same coverage and the same snapshot hash. Before the admin setting, the gateway answered `-32014: App ... is not allowed to expose its tools over the external MCP endpoint on this site`, which is the message to look for when tools do not list.
+
 ## Repeat it
 
 ```bash

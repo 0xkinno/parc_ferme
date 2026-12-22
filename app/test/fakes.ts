@@ -92,7 +92,7 @@ export function httpFor(w: World, actor: 'app' | string): Http {
     if (method === 'POST' && (m = /^\/rest\/api\/3\/issue\/([^/]+)\/remotelink$/.exec(p))) { const i = find(m[1]!); i!.remote = [...(i!.remote ?? []), (init.body as any).object]; return json(201); }
     if (method === 'DELETE' && (m = /^\/rest\/api\/3\/(issue|version|issueLinkType)\/([^/]+)$/.exec(p))) { w.deleted.push(`${m[1]}:${m[2]}`); w.issues = w.issues.filter(i => i.id !== m![2]); return json(204); }
     if (method === 'GET' && p === '/wiki/api/v2/spaces') return w.noConfluence ? json(404) : json(200, { results: [{ id: 's1', key: 'SC' }] });
-    if (method === 'GET' && p === '/wiki/rest/api/user/current') return json(200, { accountId: 'app-account' });
+    if (method === 'GET' && p === '/wiki/rest/api/user/current') return json(200, (w as any).noConfluenceAccount ? {} : { accountId: 'app-account' });
     if (method === 'POST' && p === '/wiki/api/v2/pages') { const id = String(2000 + w.pages.length); w.pages.push({ id, title: (init.body as any).title }); return json(200, { id }); }
     if (method === 'PUT' && (m = /^\/wiki\/rest\/api\/content\/(\d+)\/restriction$/.exec(p))) { const ok = ((init.body as any).results[0].restrictions.user as Array<{ accountId: string }>).map(u => u.accountId); const pg = w.pages.find(x => x.id === m![1])!; pg.readers = ok; pg.hiddenFrom = w.users.map(u => u.accountId).filter(a => !ok.includes(a)); return json(200); }
     if (method === 'GET' && (m = /^\/wiki\/rest\/api\/content\/(\d+)\/restriction\/byOperation\/read$/.exec(p))) { const pg = w.pages.find(x => x.id === m![1]); return json(200, { restrictions: { user: { results: (pg?.readers ?? []).map(accountId => ({ accountId })) } } }); }

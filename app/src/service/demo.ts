@@ -148,15 +148,19 @@ export class DemoLoader {
     const sp = chosen ? { status: 200, body: { results: [chosen] } } : await app.confluence('/wiki/api/v2/spaces?type=global&status=current&limit=1');
     const space = sp.status === 200 ? sp.body?.results?.[0]?.id : undefined;
     if (!space) { this.notes.push('Confluence is not installed on this site. The restricted page is shown in the recorded replay only.'); return; }
-    const me = await app.confluence('/wiki/rest/api/user/current');
+    // The app's own account: from Confluence, else from Jira (one site answered Confluence without an account id).
+    const cur = await app.confluence('/wiki/rest/api/user/current');
+    let appAccount: string | undefined = cur.status === 200 ? cur.body?.accountId : undefined;
+    if (!appAccount) { const j = await app.jira('/rest/api/3/myself'); if (j.status === 200) appAccount = j.body?.accountId; }
     for (const pg of demo.pages) {
       const r = await app.confluence('/wiki/api/v2/pages', { method: 'POST', body: { spaceId: space, status: 'current', title: pg.title, body: { representation: 'storage', value: `<p>${pg.body.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</p>` } } });
       if (r.status !== 200 && r.status !== 201) { this.notes.push(`page ${pg.id} returned ${r.status}`); continue; }
       const id = String(r.body.id); this.created.push({ type: 'page', id });
-      if (pg.restricted && me.status === 200 && me.body?.accountId) {
+      if (pg.restricted && !appAccount) this.notes.push(`could not restrict ${pg.id}: the app's account was not found`);
+      if (pg.restricted && appAccount) {
         // Readable by the app only. A site admin cannot open it either (checked on the live site), which is the real
         // position of a supplier engineer: the vehicle maker holds the page, and access is asked for, not assumed.
-        const rr = await app.confluence(`/wiki/rest/api/content/${id}/restriction`, { method: 'PUT', body: { results: [{ operation: 'read', restrictions: { user: [{ type: 'known', accountId: me.body.accountId }] } }] } });
+        const rr = await app.confluence(`/wiki/rest/api/content/${id}/restriction`, { method: 'PUT', body: { results: [{ operation: 'read', restrictions: { user: [{ type: 'known', accountId: appAccount }] } }] } });
         if (rr.status >= 300) this.notes.push(`could not restrict ${pg.id} (${rr.status})`);
       }
       const url = `${this.p.siteUrl}/wiki/spaces/${sp.body.results[0].key ?? 'SPACE'}/pages/${id}`;

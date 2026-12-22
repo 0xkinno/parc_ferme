@@ -4,7 +4,7 @@
 
 > **In plain words:** when a software change to a car reaches a safety function, one engineer signs that they checked everything it touches. Parc Fermé is the Jira app that shows them what they cannot see, and holds the change until they have. *Parc fermé* is the sealed area where a race car waits, untouched, until the stewards release it.
 
-![Tests](https://img.shields.io/badge/tests-209%20passing-1E9E61) [![Hidden items caught in live fault runs](https://img.shields.io/badge/hidden%20items%20caught%2C%20live%20fault%20runs-38%20of%2038-0B1830)](docs/FAULTS.md) [![False alarms](https://img.shields.io/badge/false%20alarms-0%20of%2020-0B1830)](docs/FAULTS.md) ![Forge](https://img.shields.io/badge/built%20on-Forge-1868DB) ![Teamwork Graph](https://img.shields.io/badge/Teamwork%20Graph-read%20as%20the%20signer-38C6E8) ![Licence](https://img.shields.io/badge/licence-MIT-lightgrey)
+![Tests](https://img.shields.io/badge/tests-210%20passing-1E9E61) [![Hidden items caught in live fault runs](https://img.shields.io/badge/hidden%20items%20caught%2C%20live%20fault%20runs-38%20of%2038-0B1830)](docs/FAULTS.md) [![False alarms](https://img.shields.io/badge/false%20alarms-0%20of%2020-0B1830)](docs/FAULTS.md) ![Forge](https://img.shields.io/badge/built%20on-Forge-1868DB) ![Teamwork Graph](https://img.shields.io/badge/Teamwork%20Graph-read%20as%20the%20signer-38C6E8) ![Licence](https://img.shields.io/badge/licence-MIT-lightgrey)
 
 [![Every change to a car's software, traced before anyone signs](docs/images/banner.png)](https://parc-ferme-wheat.vercel.app)
 

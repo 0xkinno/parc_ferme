@@ -57,6 +57,12 @@ describe('demo loader', () => {
     expect(pageLinks.length).toBeGreaterThan(0);
     expect(pageLinks.every(r => r.url.includes('/wiki/spaces/ENG/pages/'))).toBe(true);
   });
+  it('still holds the hazard page when Confluence does not give the app its account id', async () => {
+    const w = empty(); (w as any).noConfluenceAccount = true;
+    const r = await new DemoLoader(principal(w, 'bob'), memoryKv()).load('PF');
+    expect(w.pages.filter(p => (p.hiddenFrom ?? []).length > 0).length).toBe(1);
+    expect(r.notes.join(' ')).not.toMatch(/could not restrict/);
+  });
   it('falls back to Relates when link types cannot be created, and says so', async () => {
     const w = empty(); w.denyLinkTypes = true;
     const r = await new DemoLoader(principal(w, 'bob'), memoryKv()).load('PF');

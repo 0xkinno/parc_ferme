@@ -64,7 +64,7 @@ What we left out on purpose: no model decides anything a signature depends on. A
 - **38 of 38** hidden items caught in a live fault campaign on the site, signing refused in **20 of 20** fault runs, **0 of 20** false alarms on clean runs (2026-12-21).
 - The whole held-item loop runs on one account: held, asked, approved, re-traced, signed with the grant sealed into the signature.
 - A pre-registered study on 1,592 real commits: the trace names 10.03 tests per change against 21.85 for a path filter, at 14.81% precision against 7.25%. As an alarm over every commit it is weaker, and we report that next to it.
-- 208 tests, an offline bundle verifier, and a browser replay that runs the same engine.
+- 209 tests, an offline bundle verifier, and a browser replay that runs the same engine.
 
 ## What we learned
 

@@ -7,7 +7,7 @@ import { Settings } from '../shared/Settings';
 
 interface Row { key: string; summary: string; state: 'SIGNED' | 'UNSIGNED' | 'STALE'; components: string[]; signedBy?: string; signedAt?: string }
 interface Version { name: string; unsigned: number; changes: Row[]; effect: unknown }
-interface View { versions: Version[]; total: number }
+interface View { versions: Version[]; total: number; hero?: string }
 interface Req { key: string; changeKey: string; requesterName?: string; pageIds: string[]; status: 'OPEN' | 'APPROVED'; createdAt: string; approvedAt?: string }
 const WORD = { SIGNED: 'Signed', UNSIGNED: 'Not signed', STALE: 'Stale' } as const;
 type Tab = 'release' | 'requests' | 'setup';
@@ -35,13 +35,16 @@ function Requests() {
 }
 
 function Release() {
-  const [v, setV] = useState<View>(); const [err, setErr] = useState<string>(); const [busy, setBusy] = useState('');
-  useEffect(() => { call<View>('release').then(r => isFailure(r) ? setErr(r.message) : setV(r)); }, []);
+  const [v, setV] = useState<View>(); const [err, setErr] = useState<string>(); const [busy, setBusy] = useState(''); const [hero, setHero] = useState<string>();
+  const refresh = useCallback(() => { call<View>('release').then(r => isFailure(r) ? setErr(r.message) : setV(r)); }, []);
+  useEffect(refresh, [refresh]);
+  const loaded = (key?: string) => { setHero(key); refresh(); };
   const bundle = async (name: string) => { setBusy(name); const r = await call<unknown>('bundle', { version: name }); if (isFailure(r)) setErr(r.message); else download(`parc-ferme-${name}.json`, JSON.stringify(r, null, 2)); setBusy(''); };
   if (err) return <div className="notice err" role="alert">{err}</div>;
   if (!v) return <div aria-busy="true"><div className="skeleton" style={{ width: '50%' }} /><div className="skeleton" /></div>;
-  if (v.total === 0) return (<div className="empty"><h2>Nothing in parc fermé yet</h2><p>Load the safety case: real changes from a public driver-assistance codebase, about a minute. Nothing outside the new project is touched.</p><LoadButton /></div>);
+  if (v.total === 0) return (<div className="empty"><h2>Nothing in parc fermé yet</h2><p>Load the safety case: real changes from a public driver-assistance codebase, about a minute. Nothing outside the new project is touched.</p><LoadButton onDone={loaded} /></div>);
   return (<div>
+    {(hero ?? v.hero) && <p className="muted" role="status">{hero ? 'Loaded. ' : ''}Start with <span className="mono">{hero ?? v.hero}</span>: open it in the project and use the Parc Fermé panel.</p>}
     <p className="sentence">{`${v.total} tracked ${v.total === 1 ? 'change' : 'changes'}. A version leaves parc fermé when every change in it is signed and current.`}</p>
     {v.versions.map(ver => (
       <section className="card" key={ver.name} aria-label={`Version ${ver.name}`}>
@@ -54,17 +57,17 @@ function Release() {
   </div>);
 }
 
-function LoadButton() {
+function LoadButton({ onDone }: { onDone?: (heroKey?: string) => void }) {
   const [msg, setMsg] = useState<string>(); const [busy, setBusy] = useState(false);
   const go = async () => {
     setBusy(true); const r = await call<unknown>('demo.load', { project: 'PFD' });
     if (isFailure(r)) { setMsg(r.message); setBusy(false); return; }
     for (let i = 0; i < 400; i++) {
       await new Promise(res => setTimeout(res, 3000));
-      const pr = await call<{ step: string; done: number; total: number; finishedAt?: string; ok?: boolean; notes: string[] } | null>('demo.progress');
+      const pr = await call<{ step: string; done: number; total: number; finishedAt?: string; ok?: boolean; notes: string[]; heroKey?: string } | null>('demo.progress');
       if (isFailure(pr) || !pr) continue;
       setMsg(`${pr.step} (${pr.done} of ${pr.total})`);
-      if (pr.finishedAt) { setMsg(pr.ok === false ? pr.notes.join(' ') || 'The load failed.' : `Loaded. Open ${pr.heroKey ?? 'the first change'} from the project, then use the Parc Fermé panel.`); break; }
+      if (pr.finishedAt) { setMsg(pr.ok === false ? pr.notes.join(' ') || 'The load failed.' : `Loaded. Open ${pr.heroKey ?? 'the first change'} from the project, then use the Parc Fermé panel.`); if (pr.ok !== false) onDone?.(pr.heroKey); break; }
     }
     setBusy(false);
   };

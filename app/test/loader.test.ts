@@ -50,6 +50,13 @@ describe('demo loader', () => {
     expect(hero.remote!.some(x => /pages\//.test(x.url))).toBe(true);
     expect(await kv.get('demo:hero')).toBe(r.heroKey);
   });
+  it('puts the pages in the space chosen as the person who pressed Load', async () => {
+    const w = empty(); await new DemoLoader(principal(w, 'bob'), memoryKv()).load('PF', 'bob', { id: 's9', key: 'ENG' });
+    const changes = w.issues.filter(i => i.labels?.includes('pf-kind-change'));
+    const pageLinks = changes.flatMap(c => c.remote ?? []).filter(r => r.url.includes('/wiki/'));
+    expect(pageLinks.length).toBeGreaterThan(0);
+    expect(pageLinks.every(r => r.url.includes('/wiki/spaces/ENG/pages/'))).toBe(true);
+  });
   it('falls back to Relates when link types cannot be created, and says so', async () => {
     const w = empty(); w.denyLinkTypes = true;
     const r = await new DemoLoader(principal(w, 'bob'), memoryKv()).load('PF');

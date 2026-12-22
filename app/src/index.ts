@@ -102,7 +102,7 @@ resolver.define('requests.approve', async ({ payload, context }: any) => {
   catch (e) { return fail(e); }
 });
 
-resolver.define('release', async ({ context }: any) => { try { return await releaseView(principal(context), kv); } catch (e) { return fail(e); } });
+resolver.define('release', async ({ context }: any) => { try { return { ...(await releaseView(principal(context), kv)), hero: (await kv.get<string>('demo:hero')) ?? undefined }; } catch (e) { return fail(e); } });
 resolver.define('bundle', async ({ payload, context }: any) => { try { return await evidenceBundle(principal(context), kv, payload.version); } catch (e) { return fail(e); } });
 
 resolver.define('policy.get', async () => new Ledger(kv).getPolicy());
@@ -114,7 +114,10 @@ resolver.define('demo.load', async ({ payload, context }: any) => {
     const running = await kv.get<{ finishedAt?: string; startedAt: string }>('demo:progress');
     if (running && !running.finishedAt && Date.now() - Date.parse(running.startedAt) < 20 * 60_000) return { error: 'BUSY', message: 'A demo load is already running.' };
     await kv.set('demo:progress', { step: 'Queued', done: 0, total: 9, startedAt: new Date().toISOString(), notes: [] });
-    await new Queue({ key: 'demo-queue' }).push({ body: { project: payload.project, accountId: context.accountId, cloudId: context.cloudId, siteUrl: context.siteUrl } });
+    // Pick the Confluence space as the person pressing Load, so every page but the held one is one they can open.
+    let space: { id: string; key: string } | undefined;
+    try { const r = await principal(context).user.confluence('/wiki/api/v2/spaces?type=global&status=current&limit=1'); const x = r.body?.results?.[0]; if (r.status === 200 && x) space = { id: String(x.id), key: String(x.key) }; } catch { /* fall back to the app's choice */ }
+    await new Queue({ key: 'demo-queue' }).push({ body: { project: payload.project, accountId: context.accountId, cloudId: context.cloudId, siteUrl: context.siteUrl, space } });
     return { queued: true };
   } catch (e) { return fail(e); }
 });
@@ -123,7 +126,7 @@ export const demoHandler = async (event: any) => {
   const p = principal({ accountId: payload.accountId ?? 'app', cloudId: payload.cloudId, siteUrl: payload.siteUrl });
   // No user session exists on the queue, so the loader works as the app. It only ever used the app apis.
   const asApp = { ...p, user: p.app };
-  try { await new DemoLoader(asApp, kv).load(payload.project, payload.accountId && payload.accountId !== 'app' ? payload.accountId : undefined); }
+  try { await new DemoLoader(asApp, kv).load(payload.project, payload.accountId && payload.accountId !== 'app' ? payload.accountId : undefined, payload.space); }
   catch (e) { await kv.set('demo:progress', { step: 'Failed', done: 0, total: 9, startedAt: new Date().toISOString(), finishedAt: new Date().toISOString(), notes: [(e as Error).message], ok: false }); }
 };
 resolver.define('demo.progress', async () => (await kv.get('demo:progress')) ?? null);

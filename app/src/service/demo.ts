@@ -21,7 +21,7 @@ export class DemoLoader {
     await this.kv.set('demo:progress', { step, done, total, startedAt: new Date(started).toISOString(), notes: this.notes, ...extra } satisfies Progress);
   }
 
-  async load(projectKey: string, leadAccountId?: string): Promise<Progress> {
+  async load(projectKey: string, leadAccountId?: string, space?: { id: string; key: string }): Promise<Progress> {
     const started = this.now(); const ledger = new Ledger(this.kv); const app = this.p.app;
     let proj = await app.jira(`/rest/api/3/project/${encodeURIComponent(projectKey)}`);
     if (proj.status === 404 && leadAccountId) {
@@ -96,7 +96,7 @@ export class DemoLoader {
     });
     await tick(`Added ${rl} links to the real source on GitHub`);
 
-    await this.pages(app, cKeys.map(k => k.key), keyOfTsr);
+    await this.pages(app, cKeys.map(k => k.key), keyOfTsr, space);
     await tick('Safety case pages and the restricted hazard analysis');
 
     for (const d of demo.priorDecisions) {
@@ -143,8 +143,9 @@ export class DemoLoader {
     return out;
   }
 
-  private async pages(app: Apis, changeKeys: string[], keyOfTsr: Map<string, string>) {
-    const sp = await app.confluence('/wiki/api/v2/spaces?limit=1');
+  private async pages(app: Apis, changeKeys: string[], keyOfTsr: Map<string, string>, chosen?: { id: string; key: string }) {
+    // Prefer the space the person who pressed Load can open (chosen as them); else the first global space the app sees.
+    const sp = chosen ? { status: 200, body: { results: [chosen] } } : await app.confluence('/wiki/api/v2/spaces?type=global&status=current&limit=1');
     const space = sp.status === 200 ? sp.body?.results?.[0]?.id : undefined;
     if (!space) { this.notes.push('Confluence is not installed on this site. The restricted page is shown in the recorded replay only.'); return; }
     const me = await app.confluence('/wiki/rest/api/user/current');

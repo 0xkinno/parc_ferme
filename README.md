@@ -122,7 +122,7 @@ Every number in this file is generated into [`docs/FACTS.json`](docs/FACTS.json)
 | Scrutineer assigned on a real change over A2A | Observed live, [EVIDENCE](docs/EVIDENCE.md) |
 | Steward running `pf-trace` in Rovo chat | Observed live |
 | Teamwork Graph linked work items, read as the signer | Answers one hop on this site; deeper items are read from Jira as the signer, and the panel says which |
-| Teamwork Graph teams for independence | Two teams created; until the graph returns them, independence falls back to Jira groups and the panel says so |
+| Teamwork Graph teams for independence | Observed live: two Atlassian teams, read through Teamwork Graph as the signer, decide who is independent enough to sign. With no teams, it falls back to Jira groups and the panel says so |
 | Decision connector | Connected, decisions accepted; "Decided before" is served from the ledger |
 | Outside MCP client | Authorises; listing tools not yet observed from outside, [MCP](docs/MCP.md) |
 

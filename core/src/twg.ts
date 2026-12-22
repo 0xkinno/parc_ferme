@@ -28,11 +28,12 @@ export function createTwg(p: Principal, cfg: TwgConfig): TwgPort {
       const linked = { rows: [...out.rows, ...inn.rows] };
       const nodes: TraceNode[] = []; const edges: TraceEdge[] = [];
       const from = `issue/${changeIssueId}`;
+      const skipped: string[] = [];
       for (const r of linked.rows) {
-        const o = r.other; if (!o?.id) continue;
+        const o = r.other; if (!o?.id) { skipped.push('noid:' + JSON.stringify(Object.keys(r))); continue; }
         const id = String(o.id).split('/').pop()!;
         const res = await p.user.jira(`/rest/api/3/issue/${encodeURIComponent(id)}?fields=summary,issuetype,labels,components,assignee,reporter,issuelinks`);
-        if (res.status !== 200) continue;          // the graph returned it but the signer cannot open it: not seen
+        if (res.status !== 200) { skipped.push(`${id}:${res.status}`); continue; }          // the graph returned it but the signer cannot open it: not seen
         const i = parseIssue(res.body);
         nodes.push({ id: `issue/${i.id}`, kind: kindOf(i), key: i.key, title: i.summary, asil: asilOf(i.labels), owner: i.assignee, via: 'twg', visibility: 'SEEN', hop: 1 });
         edges.push({ from, to: `issue/${i.id}`, rel: 'links', via: 'twg' });
@@ -54,7 +55,7 @@ export function createTwg(p: Principal, cfg: TwgConfig): TwgPort {
           edges.push({ from, to: id, rel: 'documents', via: 'twg' });
         }
       }
-      return { nodes, edges, counts: { linksOut: out.rows.length, linksIn: inn.rows.length, remoteLinks: remote.rows.length, partial: [out, inn, remote].filter(x => x.partial).length } };
+      return { nodes, edges, counts: { linksOut: out.rows.length, linksIn: inn.rows.length, remoteLinks: remote.rows.length, partial: [out, inn, remote].filter(x => x.partial).length, skipped: skipped.length, graphIssueNodes: nodes.filter(n => n.id.startsWith('issue/')).length }, detail: skipped.slice(0, 6) } as TwgView;
     },
 
     async teams(accounts) {

@@ -19,7 +19,7 @@ export interface KV {
   delete(key: string): Promise<void>;
 }
 
-export interface TwgView { nodes: TraceNode[]; edges: TraceEdge[]; counts?: Record<string, number> }
+export interface TwgView { nodes: TraceNode[]; edges: TraceEdge[]; counts?: Record<string, number>; detail?: string[] }
 export interface TwgPort {
   /** Persisted-query trace read as the signer. Throws when the graph is not available for this caller. */
   trace(changeIssueId: string): Promise<TwgView>;

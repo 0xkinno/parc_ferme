@@ -277,6 +277,13 @@ export const opsHandler = async (req: { headers: Record<string, string[]>; body?
       return reply(200, r);
     } catch (e) { return reply(200, fail(e)); }
   }
+  if (b.action === 'unsign') {
+    // Puts a demo change back to unsigned, with its grants and requests, so the held-item moment can be shown again.
+    const l = new Ledger(kv); const k = String(b.key);
+    await l.clearSignature(k); await l.removeDecisions(c => c === k); await kv.delete(`grants:${k}`); await kv.delete(`items:${k}`);
+    await kv.set('req:all', (await l.requests()).filter(r => r.changeKey !== k));
+    return reply(200, { ok: true, key: k });
+  }
   if (b.action === 'diag') return reply(200, (await kv.get('diag:lastTrace')) ?? null);
   if (b.action === 'twg') {
     const { QUERIES } = await import('@parc-ferme/core');

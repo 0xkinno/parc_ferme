@@ -82,6 +82,7 @@ export async function traceChange(deps: TraceDeps, changeKey: string, policyOver
           notes.push('Teamwork Graph returned no linked work items, so linked items were read from Jira as you.');
         }
       }
+      if (t.detail?.length) notes.push(`Graph rows not used: ${t.detail.join(', ')}.`);
       if (t.counts) notes.push(`Teamwork Graph rows: ${Object.entries(t.counts).map(([k, v]) => `${k} ${v}`).join(', ')}.`);
     } catch (e) { notes.push(`Teamwork Graph unavailable: ${(e as Error).message}`); }
   }

@@ -48,7 +48,7 @@ for (const f of walk(root)) {
 const readme = join(root, 'README.md');
 if (existsSync(readme) && existsSync(factsFile)) {
   const body = readFileSync(readme, 'utf8').replace(/```[\s\S]*?```/g, '').replace(/https?:\/\/\S+/g, '').replace(/\]\([^)]*\)/g, ']').replace(/`[^`]*`/g, '');
-  const allow = new Set(['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '26262', '156', '11270', '15622', '79', '2026', '2027', '2025', '2024', '2018', '24', '22']);
+  const allow = new Set(['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '26262', '156', '11270', '15622', '79', '2026', '2027', '2025', '2024', '2019', '2018', '24', '22']);
   for (const m of body.matchAll(/(?<![\w./-])\d[\d,]*(?:\.\d+)?%?/g)) {
     const n = m[0].replace(/%$/, '').replace(/,+$/, '');
     if (!allow.has(n) && !factDigits.has(n) && !factDigits.has(n.replace(/,/g, ''))) bad(readme, `number ${m[0]} is not in docs/FACTS.json`);

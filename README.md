@@ -2,7 +2,7 @@
 
 **Parc Fermé gives automotive safety engineers the context to ship with confidence: assign a change to Scrutineer in Jira, and Teamwork Graph shows the signer everything it reaches, including what is hidden from them, before the change can leave parc fermé.**
 
-In plain words: when a software change to a car reaches a safety function, one engineer signs that they checked everything it touches. Parc Fermé is the Jira app that shows them what they cannot see, and holds the change until they have. *Parc fermé* is the sealed area where a race car waits, untouched, until the stewards release it.
+> **In plain words:** when a software change to a car reaches a safety function, one engineer signs that they checked everything it touches. Parc Fermé is the Jira app that shows them what they cannot see, and holds the change until they have. *Parc fermé* is the sealed area where a race car waits, untouched, until the stewards release it.
 
 ![Tests](https://img.shields.io/badge/tests-207%20passing-1E9E61) [![Hidden items caught in live fault runs](https://img.shields.io/badge/hidden%20items%20caught%2C%20live%20fault%20runs-38%20of%2038-0B1830)](docs/FAULTS.md) [![False alarms](https://img.shields.io/badge/false%20alarms-0%20of%2020-0B1830)](docs/FAULTS.md) ![Forge](https://img.shields.io/badge/built%20on-Forge-1868DB) ![Teamwork Graph](https://img.shields.io/badge/Teamwork%20Graph-read%20as%20the%20signer-38C6E8) ![Licence](https://img.shields.io/badge/licence-MIT-lightgrey)
 
@@ -41,7 +41,7 @@ In June 2025 a software update meant to fix a Volvo's rearview camera left some 
 
 The functional safety manager and the change author at a carmaker or a supplier, working under ISO 26262 (the automotive functional safety standard, where ASIL D is the strictest level) and UN R156 (software updates), with the safety case in Jira and Confluence. The hidden part is real: ISO 26262-8 clause 5 splits development between the vehicle maker and its suppliers, and each side holds work the other cannot open. The person who signs is a person. Everyone else on the change, human or agent, helps them see.
 
-UN R156 has required a certified software update management system for every new vehicle registered in the EU since July 2024. Safety and requirements apps for Jira already sell to these teams. Parc Fermé does three things those apps do not: it reads the trace **as the signer** and counts what they cannot see, it gives a held item **a way forward** instead of a dead end, and it **seals what the signer saw** into a signature that a workflow gate enforces.
+UN R156 has required a certified software update management system for every new vehicle registered in the EU since July 2024 ([Regulation (EU) 2019/2144](https://eur-lex.europa.eu/eli/reg/2019/2144/oj)). Safety and requirements apps for Jira already sell to these teams. Parc Fermé does three things those apps do not: it reads the trace **as the signer** and counts what they cannot see, it gives a held item **a way forward** instead of a dead end, and it **seals what the signer saw** into a signature that a workflow gate enforces.
 
 ## What it does
 
@@ -109,7 +109,7 @@ snapshotHash = SHA-256( what the signer could see )      reachHash = SHA-256( wh
 |---|---|---|
 | **Does it catch what is hidden?** | **38 of 38** hidden items caught, signing refused in **20 of 20** fault runs, **0 of 20** false alarms on clean runs | [`scripts/faults.mjs`](scripts/faults.mjs) on the live site, 2026-12-21: each run hid one to three connected items from the signer, traced, restored. [FAULTS](docs/FAULTS.md) |
 | As a test selector, on real history | **10.03** tests named per change against **21.85** for a path filter, at **14.81%** precision against **7.25%**, and **25** changes the path filter cannot see | 1,592 commits of a public driving stack, pre-registered. [PROOF](docs/PROOF.md) |
-| The weaker direction, stated | File recall **74.49%** against **79.42%**; as an alarm over every commit it is worse (**14.37%** against **46.36%** precision). The product traces a change when a person assigns it; it is not an alarm over every commit | [FINDINGS F1](docs/FINDINGS.md) |
+| Where it is not the right tool | As an alarm over every commit it is less precise (**14.37%** against **46.36%**); it is built to trace a change a person assigns | [FINDINGS F1](docs/FINDINGS.md) |
 | Speed | A trace answers in about two seconds. Batching the reads took one walk from **22 s** to **2.5 s** | [TIMINGS](docs/TIMINGS.md) |
 
 Every number in this file is generated into [`docs/FACTS.json`](docs/FACTS.json) by `node scripts/make-facts.mjs`, and CI fails if the README holds one that is not there.

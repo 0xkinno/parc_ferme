@@ -28,7 +28,7 @@ const EDGES: Array<[string, string, number]> = [
 /** Label plates outside the car, joined to the unit they belong to by a leader line. */
 const PLATES: Array<{ at: string | 'held'; x: number; y: number; text: string; hop: number; amber?: boolean }> = [
   { at: 'steer', x: 1240, y: 452, text: 'SR-2  lateral accel. limit', hop: 1 },
-  { at: 'brake', x: 1330, y: 760, text: 'UN R79  steering', hop: 2 },
+  { at: 'brake', x: 1330, y: 690, text: 'UN R13-H  braking', hop: 2 },
   { at: 'adas', x: 1050, y: 400, text: 'TC-14  lane keep test', hop: 2 },
   { at: 'rear', x: 250, y: 560, text: 'UN R156  software update', hop: 3 },
   { at: 'held', x: 520, y: 440, text: 'Held by the vehicle maker', hop: 3, amber: true },

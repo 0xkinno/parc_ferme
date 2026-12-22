@@ -52,6 +52,9 @@ export function createTwg(p: Principal, cfg: TwgConfig): TwgPort {
           // A remote link is visible with the work item. The page itself is only seen if the graph returns it to this person.
           const pg = await run(QUERIES.page!.name, key('page'), { id: `ari:cloud:confluence:${p.cloudId}:page/${c.pageId}` });
           const row = pg.rows[0]?.p; if (!row) continue;
+          // The graph's answer is confirmed with the person's own read before the page counts as seen.
+          const mine = await p.user.confluence(`/wiki/api/v2/pages/${c.pageId}`);
+          if (mine.status !== 200) { skipped.push(`page ${c.pageId}:graph-returned,read-${mine.status}`); continue; }
           const id = `page/${c.pageId}`;
           nodes.push({ id, kind: 'page', key: c.pageId, title: row.title ?? '', via: 'twg', visibility: 'SEEN', hop: 1 });
           edges.push({ from, to: id, rel: 'documents', via: 'twg' });

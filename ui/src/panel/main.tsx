@@ -75,7 +75,7 @@ function App() {
   if (!t) return <div className="wrap" aria-busy="true"><div className="skeleton" style={{ width: '60%' }} /><div className="skeleton" /><div className="skeleton" style={{ width: '80%' }} /><p className="muted">Tracing what this change reaches.</p></div>;
   const a = t.analysis;
   const counted = a.nodes.filter(n => n.kind !== 'change' && n.kind !== 'component' && n.kind !== 'person' && n.kind !== 'team');
-  const total = counted.length; const seen = counted.filter(n => n.visibility === 'SEEN').length; const held = total - seen;
+  const cv = a.coverage; const total = cv.seen + cv.hiddenFromYou + cv.notYetInGraph; const seen = cv.seen; const held = cv.hiddenFromYou;
   const rows = counted.filter(n => n.kind !== 'decision');
   const decided = counted.filter(n => n.kind === 'decision');
   const grantFor = (id: string) => t.grants.find(g => g.nodeIds.includes(id));

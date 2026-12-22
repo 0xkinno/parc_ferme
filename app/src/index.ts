@@ -34,7 +34,7 @@ resolver.define('trace', async ({ payload, context }: any) => {
   try {
     const d = deps(context); const ledger = new Ledger(kv);
     const t = await traceChange(d, payload.key);
-    if (t.analysis.view === 'TWG') await kv.set('diag:lastTrace', { key: payload.key, by: context.accountId, at: t.analysis.tracedAt, coverage: t.analysis.coverage, notes: t.notes, nodes: t.analysis.nodes.length });
+    if (t.analysis.view === 'TWG') await kv.set('diag:lastTrace', { key: payload.key, by: context.accountId, at: t.analysis.tracedAt, coverage: t.analysis.coverage, notes: t.notes, nodes: t.analysis.nodes.length, pages: t.analysis.nodes.filter(n => n.kind === 'page').map(n => `${n.id} ${n.via} ${n.visibility}`) });
     const sig = await ledger.getSignature(payload.key);
     const state = !sig ? 'UNSIGNED' : sig.reachHash !== t.reachHash ? 'STALE' : 'SIGNED';
     const mineReq = (await listRequests(kv, { requester: context.accountId })).filter(r => r.changeKey === payload.key);

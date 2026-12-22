@@ -7,6 +7,7 @@ import '@fontsource/geist/400.css';
 import '@fontsource/geist/600.css';
 import '@fontsource/geist-mono/400.css';
 import './site.css';
+import { HeroCar } from './HeroCar';
 import facts from '../../docs/FACTS.json';
 import recorded from './recorded.json';
 
@@ -39,135 +40,252 @@ function useReplay(who: Who, granted: boolean) {
   return { ...out, hash };
 }
 
+const FILM = '__FILM_LINK__';
+const FILM_READY = !FILM.startsWith('__');
+const KIND_COLOR: Record<string, string> = { requirement: '#2F6FED', verification: '#1F9D63', code: '#6B7280', page: '#0E9AA7', decision: '#8B5CF6', component: '#A78B5F' };
+const KIND_NAME: Record<string, string> = { requirement: 'Requirement', verification: 'Test', code: 'Code', page: 'Page' };
+
+/** The reach map the Jira panel draws: the change in the centre, hops as rings, held items as hollow amber rings. */
+function Map({ nodes, edges }: { nodes: TraceNode[]; edges: TraceEdge[] }) {
+  const reduce = useReducedMotion();
+  const pos = useMemo(() => {
+    const R = [0, 70, 122, 168];
+    const m = new globalThis.Map<string, { x: number; y: number; n: TraceNode; i: number }>();
+    const by = new globalThis.Map<number, TraceNode[]>();
+    for (const n of nodes) if (n.kind !== 'change' && n.kind !== 'component') { const r = Math.min(3, Math.max(1, n.hop)); by.set(r, [...(by.get(r) ?? []), n]); }
+    let i = 0;
+    for (const [ring, list] of by) {
+      list.sort((a, b) => a.kind.localeCompare(b.kind) || a.id.localeCompare(b.id));
+      list.forEach((n, k) => { const a = (k / list.length) * Math.PI * 2 - Math.PI / 2 + ring * 0.37; m.set(n.id, { x: 200 + Math.cos(a) * R[ring]!, y: 200 + Math.sin(a) * R[ring]!, n, i: i++ }); });
+    }
+    const c = nodes.find(n => n.kind === 'change'); if (c) m.set(c.id, { x: 200, y: 200, n: c, i: 0 });
+    return m;
+  }, [nodes]);
+  const lines = edges.filter(e => pos.has(e.from) && pos.has(e.to));
+  return (
+    <svg className="map" viewBox="0 0 400 400" role="img" aria-label="Map of the items the change reaches">
+      {[70, 122, 168].map(r => <circle key={r} cx={200} cy={200} r={r} className="ring" />)}
+      {lines.map((e, k) => { const a = pos.get(e.from)!, b = pos.get(e.to)!; return <motion.line key={k} x1={a.x} y1={a.y} x2={b.x} y2={b.y} className="edge" initial={reduce ? false : ({ pathLength: 0 } as never)} whileInView={{ pathLength: 1 } as never} viewport={{ once: true }} transition={{ duration: 0.6, delay: k * 0.008 }} />; })}
+      {[...pos.values()].filter(p => p.n.kind !== 'change').map(({ x, y, n, i }) => (
+        <motion.circle key={n.id} cx={x} cy={y} r={n.visibility === 'HIDDEN_FROM_YOU' ? 9 : n.kind === 'requirement' ? 7.5 : 6}
+          className={n.visibility === 'HIDDEN_FROM_YOU' ? 'held' : 'node'} fill={n.visibility === 'HIDDEN_FROM_YOU' ? 'none' : KIND_COLOR[n.kind] ?? '#6B7280'}
+          initial={reduce ? false : { scale: 0 }} whileInView={{ scale: 1 }} viewport={{ once: true }} transition={{ delay: 0.3 + i * 0.015, type: 'spring', stiffness: 300, damping: 16 }} style={{ transformOrigin: `${x}px ${y}px` }}>
+          <title>{n.visibility === 'HIDDEN_FROM_YOU' ? 'Held by someone else. Ask for access.' : `${n.kind}: ${n.key ?? n.title ?? ''}`}</title>
+        </motion.circle>
+      ))}
+      <circle cx={200} cy={200} r={22} className="halo" />
+      <circle cx={200} cy={200} r={10} className="core" />
+      <text x={200} y={234} textAnchor="middle" className="maplabel">{rec.changeKey}</text>
+    </svg>
+  );
+}
+
 function Replay() {
   const [who, setWho] = useState<Who>('second');
   const [signed, setSigned] = useState(false);
   const [stage, setStage] = useState<'none' | 'asked' | 'granted'>('none');
   const r = useReplay(who, stage === 'granted');
-  const counted = r.nodes.filter(n => n.kind !== 'change');
-  const total = counted.length;
   const c = r.coverage;
-  const reduce = useReducedMotion();
+  const total = c.seen + c.hiddenFromYou + c.notYetInGraph;
   useEffect(() => { setSigned(false); setStage('none'); }, [who]);
   return (
-    <section className="card" id="try" aria-labelledby="try-h">
-      <h2 id="try-h">Try it here</h2>
-      <p className="note">Recorded run on {rec.recordedAt.slice(0, 10)}, real data. The engine below is the one the Jira app runs, bundled for the browser.</p>
-      <div className="tabs" role="tablist" aria-label="Signer">
-        <button role="tab" aria-selected={who === 'owner'} onClick={() => setWho('owner')}>Owner</button>
-        <button role="tab" aria-selected={who === 'second'} onClick={() => setWho('second')}>Second member</button>
+    <div className="replay">
+      <div className="replay-map">
+        <Map nodes={r.nodes} edges={r.edges} />
+        <ul className="legend">{Object.entries(KIND_NAME).map(([k, v]) => <li key={k}><i style={{ background: KIND_COLOR[k] }} />{v}</li>)}<li><i className="ringdot" />Held by someone else</li></ul>
       </div>
-      <p className="big" aria-live="polite">You can see {c.seen} of {total} connected items.</p>
-      <ul className="dots" aria-label="Connected items">
-        {counted.map(n => <motion.li key={n.id} layout={!reduce} title={n.visibility === 'SEEN' ? `${n.kind}: ${n.key ?? n.title ?? ''}` : `${n.kind}, hidden from you`} className={n.visibility === 'SEEN' ? 'seen' : 'hid'} />)}
-      </ul>
-      {c.complete ? <p className="ok">{stage === 'granted' ? 'Access granted by the vehicle maker\u2019s safety lead. All connected items are visible, and the grant is recorded.' : 'Everything is visible. The signer can decide each item and sign.'}</p>
-        : <p className="warn">{c.hiddenFromYou} connected item is held by someone else ({Object.entries(c.hiddenByKind).map(([k, v]) => `${v} ${k}`).join(', ')}). This analysis cannot be signed yet.</p>}
-      {!c.complete && stage === 'none' && <button className="ask" onClick={() => setStage('asked')}>Ask for access</button>}
-      {!c.complete && stage === 'asked' && <p className="note" role="status">Request filed as a Jira work item: 1 Confluence page, no title shown. Waiting for the safety lead. <button className="ask" onClick={() => setStage('granted')}>Approve as safety lead</button></p>}
-      <button className="sign" disabled={!c.complete || signed} onClick={() => setSigned(true)}>{signed ? 'Signed' : 'Sign this impact analysis'}</button>
-      {signed && <p className="ok" role="status">Signed against snapshot <code>{r.hash.slice(0, 16)}</code>. Any change to what the signer saw changes this value.</p>}
-      <p className="mono">snapshot hash {r.hash ? r.hash.slice(0, 32) : '...'} (SHA-256 of the canonical trace, computed in this browser)</p>
-    </section>
-  );
-}
-
-const Bar = ({ label, v, max, tone }: { label: string; v: number; max: number; tone: string }) => (
-  <div className="bar"><span>{label}</span><div><i style={{ width: `${(v / max) * 100}%` }} className={tone} /></div><b>{v}</b></div>
-);
-
-const Reveal = ({ children }: { children: React.ReactNode }) => {
-  const reduce = useReducedMotion();
-  return <motion.div initial={reduce ? false : { opacity: 0, y: 12 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.5 }}>{children}</motion.div>;
-};
-
-function Glow({ title, text }: { title: string; text: string }) {
-  return (
-    <div className="glow" onPointerMove={e => { const r = e.currentTarget.getBoundingClientRect(); e.currentTarget.style.setProperty('--x', `${e.clientX - r.left}px`); e.currentTarget.style.setProperty('--y', `${e.clientY - r.top}px`); }}>
-      <h3>{title}</h3><p>{text}</p>
+      <div className="replay-side">
+        <div className="seg" role="tablist" aria-label="Who is signing">
+          <button role="tab" aria-selected={who === 'second'} onClick={() => setWho('second')}>Supplier engineer</button>
+          <button role="tab" aria-selected={who === 'owner'} onClick={() => setWho('owner')}>Vehicle maker</button>
+        </div>
+        <div className={`meter ${c.complete ? 'done' : 'amber'}`} aria-live="polite">
+          <div className="meter-num"><b>{c.seen}</b><span>of {total} connected items you can see</span></div>
+          <div className="meter-bar"><i style={{ width: `${(c.seen / total) * 100}%` }} /></div>
+        </div>
+        {!c.complete ? (
+          <div className="askbox">
+            <p><b>{c.hiddenFromYou} connected item is held by someone else</b> ({Object.entries(c.hiddenByKind).map(([k, v]) => `${v} ${k}`).join(', ')}). This analysis cannot be signed yet.</p>
+            {stage === 'none' && <button className="btn amber" onClick={() => setStage('asked')}>Ask for access</button>}
+            {stage === 'asked' && <><p className="small" role="status"><span className="pill">Waiting</span> Request filed as a Jira work item: one Confluence page, title never shown.</p><button className="btn dark" onClick={() => setStage('granted')}>Approve as the maker's safety lead</button></>}
+          </div>
+        ) : (
+          <p className="okbox">{stage === 'granted' ? 'Access granted by the safety lead. The grant is sealed into the signature.' : 'Everything is visible. Decide each item and sign.'}</p>
+        )}
+        <button className="btn primary wide" disabled={!c.complete || signed} onClick={() => setSigned(true)}>{signed ? 'Signed' : 'Sign this impact analysis'}</button>
+        {signed && <p className="stamp" role="status"><span>SIGNED</span><code>{r.hash.slice(0, 16)}</code></p>}
+        <p className="hash">snapshot <code>{r.hash ? r.hash.slice(0, 40) : '...'}</code><br />SHA-256 of what this signer could see, computed in your browser.</p>
+      </div>
     </div>
   );
 }
 
-const Hero = () => (
-  <svg className="heroart" viewBox="0 0 800 300" aria-hidden="true" focusable="false">
-    <defs><radialGradient id="m" cx="50%" cy="50%" r="60%"><stop offset="40%" stopColor="#fff" stopOpacity="0" /><stop offset="100%" stopColor="#fff" stopOpacity="1" /></radialGradient>
-      <mask id="mk"><rect width="800" height="300" fill="url(#m)" /></mask></defs>
-    <g mask="url(#mk)" stroke="#1868DB" fill="none" strokeWidth="1">
-      {rec.nodes.slice(0, 36).map((n, i) => { const a = (i / 36) * Math.PI * 2; const x = 400 + Math.cos(a) * (180 + (i % 5) * 28), y = 150 + Math.sin(a) * (70 + (i % 4) * 22); return <g key={n.id}><line x1="400" y1="150" x2={x} y2={y} opacity=".35" /><circle cx={x} cy={y} r="4" fill={n.id === HIDDEN_ID ? '#fff' : '#1868DB'} strokeDasharray={n.id === HIDDEN_ID ? '2 2' : undefined} /></g>; })}
-      <circle cx="400" cy="150" r="8" fill="#0B1830" />
-    </g>
-  </svg>
+const Reveal = ({ children, className, id }: { children: React.ReactNode; className?: string; id?: string }) => {
+  const reduce = useReducedMotion();
+  return <motion.section id={id} className={className} initial={reduce ? false : { opacity: 0, y: 14 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '-60px' }} transition={{ duration: 0.55, ease: [0.3, 0.7, 0.2, 1] }}>{children}</motion.section>;
+};
+
+function Glow({ n, title, text, icon }: { n: string; title: string; text: string; icon: React.ReactNode }) {
+  return (
+    <div className="glow" onPointerMove={e => { const b = e.currentTarget.getBoundingClientRect(); e.currentTarget.style.setProperty('--x', `${e.clientX - b.left}px`); e.currentTarget.style.setProperty('--y', `${e.clientY - b.top}px`); }}>
+      <div className="glow-top"><span className="num">{n}</span>{icon}</div>
+      <h3>{title}</h3><p>{text}</p>
+    </div>
+  );
+}
+const Icon = {
+  assign: <svg viewBox="0 0 48 48" className="ico"><circle cx="17" cy="17" r="7" /><path d="M5 40c1-8 6-12 12-12s11 4 12 12" /><path d="M30 24h13m-5-5 5 5-5 5" /></svg>,
+  trace: <svg viewBox="0 0 48 48" className="ico"><circle cx="24" cy="24" r="4" className="f" /><circle cx="24" cy="24" r="12" /><circle cx="24" cy="24" r="20" strokeDasharray="2 4" /><circle cx="36" cy="24" r="2.5" className="f" /><circle cx="12" cy="31" r="2.5" className="f" /></svg>,
+  ask: <svg viewBox="0 0 48 48" className="ico"><circle cx="24" cy="24" r="10" className="amber" /><path d="M24 4v6M24 38v6M4 24h6M38 24h6" /></svg>,
+  sign: <svg viewBox="0 0 48 48" className="ico"><rect x="8" y="10" width="32" height="28" rx="5" /><path d="m16 25 6 6 11-12" /></svg>,
+};
+
+const Bar = ({ label, v, max, tone, unit = '' }: { label: string; v: number; max: number; tone: 'a' | 'b'; unit?: string }) => (
+  <div className="bar"><span>{label}</span><div><i style={{ width: `${(v / max) * 100}%` }} className={tone} /></div><b>{v}{unit}</b></div>
 );
 
 const App = () => {
-  const o = facts.opendbc;
+  const o = facts.opendbc, f = facts.faults, nh = facts.nhtsa, src = facts.sourced;
+  const install = INSTALL_READY ? INSTALL : '#judges';
   return (
     <>
-      <header className="top">
-        <span className="mark">Parc Fermé</span>
-        <nav aria-label="Main"><a href="#how">How it works</a><a href="#proof">Proof</a><a href="#judges">For judges</a></nav>
-        <span className="caps">{INSTALL_READY ? <a className="cap primary" href={INSTALL}>Install in Jira</a> : <a className="cap primary" href="#judges">Install in Jira</a>}</span>
+      <header className="nav">
+        <div className="nav-in">
+          <a className="brand" href="#top" aria-label="Parc Fermé home">
+            <svg viewBox="0 0 32 32" className="logo" aria-hidden="true"><path d="M6 27V9a3 3 0 0 1 3-3h4M26 27V9a3 3 0 0 0-3-3h-4" /><rect x="13" y="3.5" width="6" height="6" rx="1.2" /></svg>
+            Parc Fermé
+          </a>
+          <nav aria-label="Main"><a href="#how">How it works</a><a href="#try">Try it</a><a href="#proof">Proof</a><a href="#judges">For judges</a></nav>
+          <div className="nav-cta">{FILM_READY && <a className="btn ghost sm" href={FILM}>Watch the film</a>}<a className="btn primary sm" href={install}>Install in Jira</a></div>
+        </div>
       </header>
-      <main>
+
+      <main id="top">
         <section className="hero">
-          <Hero />
-          <p className="eyebrow">Jira and Confluence, ISO 26262</p>
-          <h1>Every change to a car's software, traced before anyone signs.</h1>
-          <p className="recalls">In 2025, a Volvo update meant to fix a camera broke the brakes on 11,469 cars, and an over-the-air update left more than 24,000 Jeep Wrangler 4xe without drive power. <a href="https://www.nhtsa.gov/press-releases/volvo-recall-urgent-brake-failure-warning-select-vehicles">NHTSA 25V-392</a> · <a href="https://www.wardsauto.com/news/fca-recalls-24k-jeep-wrangler-4xe-failed-software-update-nhtsa/805016">25V-710</a></p>
-          <p className="lede">Parc Fermé gives automotive safety engineers the context to ship with confidence: it shows a signer every item a change reaches, says which ones they cannot see, and refuses the signature until that is settled.</p>
-          <p className="caps">{INSTALL_READY ? <a className="cap primary" href={INSTALL}>Install in Jira</a> : <a className="cap primary" href="#judges">Install in Jira</a>} <a className="cap" href="#try">Try it in the browser</a></p>
-        </section>
-        <Reveal><section id="moment">
-          <h2>The moment</h2>
-          <p>A supplier's functional safety manager has an over-the-air release next week and a change request that touches the steering controller. Her tool lists the linked requirements, tests, code and pages she is allowed to open. It does not say how many it left out.</p>
-          <div className="nums">
-            <div><b>119</b><span>software recall campaigns in 2025, 8.19 million vehicles</span><a href="https://digitaldealer.com/news/recalls-were-up-in-2025-but-so-were-completed-repairs-state-of-recalls-report/170858/">Digital Dealer, citing Recall Masters</a></div>
-            <div><b>6th</b><span>year in a row of record software recalls, as reported</span><a href="https://autotechinsight.spglobal.com/news/5285284/automotive-software-recalls-approach-record-for-6th-straight-year-report">S&amp;P Global Mobility</a></div>
+          <div className="hero-veil" aria-hidden="true" />
+          <div className="hero-copy">
+            <p className="kicker">01 / Automotive functional safety, in Jira</p>
+            <h1>Every change to a car's software, traced before anyone signs.</h1>
+            <p className="sub">Parc Fermé gives automotive safety engineers the context to ship with confidence: assign a change to Scrutineer in Jira, and Teamwork Graph shows the signer everything it reaches, including what is hidden from them, before the change can leave parc fermé.</p>
+            <div className="ctas"><a className="btn primary" href={install}>Install in Jira</a><a className="btn ghost" href="#try">Try it in your browser</a></div>
           </div>
-        </section></Reveal>
-        <Reveal><section id="how">
-          <h2>How it works</h2>
-          <div className="trio">
-            <Glow title="Assign" text="Give the change to the Scrutineer agent like a colleague. It drafts and routes. It never signs." />
-            <Glow title="Trace" text="Every connected requirement, test, commit and page, marked SEEN or HIDDEN FROM YOU for this signer." />
-            <Glow title="Sign" text="The gate holds the Jira transition until a person who can see everything signs, and until nothing has changed since." />
-          </div>
-          <p>Agents decide what to do. Deterministic code decides what is true: the trace, the coverage verdicts, the independence rule and the hashes.</p>
-        </section></Reveal>
-        <Reveal><Replay /></Reveal>
-        <Reveal><section id="proof">
-          <h2>Proof</h2>
-          <p>{o.commitsInRange.toLocaleString('en-US')} commits of an open-source driving stack, pre-registered before the run. Test files the authors re-verified, found (percent):</p>
-          <Bar label="Path filter" v={o.fileRecallPathFilterPct} max={100} tone="a" />
-          <Bar label="Parc Fermé trace" v={o.fileRecallTracePct} max={100} tone="b" />
-          <p>Files named per commit:</p>
-          <Bar label="Path filter" v={o.filesPerCommitPathFilter} max={25} tone="a" />
-          <Bar label="Parc Fermé trace" v={o.filesPerCommitTrace} max={25} tone="b" />
-          <p>The trace names half as many files for slightly lower recall. As a commit-level alarm it is weaker ({o.commitPrecisionTracePct}% against {o.commitPrecisionPathFilterPct}%), and the report says so. {facts.tests.total} tests pass.</p>
-          <a href={`${REPO}/blob/main/docs/PROOF.md`}>Read the proof</a>
-        </section></Reveal>
-        <Reveal><section>
-          <h2>Built on Atlassian</h2>
-          <ul className="prim">
-            <li><b>Teamwork Graph.</b> Persisted queries read the trace as the signer; a connector writes signed decisions back. <a href={`${REPO}/blob/main/core/src/queries.ts`}>queries</a></li>
-            <li><b>Forge remote agent.</b> Scrutineer is assignable in Jira over A2A. <a href={`${REPO}/blob/main/web/api/a2a.ts`}>a2a</a></li>
-            <li><b>Rovo.</b> Steward, actions and a skill share one engine. <a href={`${REPO}/blob/main/app/manifest.yml`}>manifest</a></li>
-            <li><b>MCP.</b> The same tools for outside coding agents. <a href={`${REPO}/blob/main/skills/parc-ferme/SKILL.md`}>skill</a></li>
-            <li><b>Forge.</b> Panel, release room, workflow gate and ledger. <a href={`${REPO}/blob/main/app/src/service/gate.ts`}>gate</a></li>
-          </ul>
-        </section></Reveal>
-        <section id="judges">
-          <h2>For judges</h2>
-          <ol className="steps">
-            <li>Open the demo project and the change <code>PFD-111</code> as the owner: 27 of 27, Sign enabled.</li>
-            <li>Open it as a second member: 26 of 27, one page held, Sign refused. Press Ask for access, then approve as the safety lead: 27 of 27.</li>
-            <li>Assign it to Scrutineer and read its comment.</li>
-          </ol>
-          <p><a href={`${REPO}/blob/main/docs/JUDGE.md`}>Judge path</a>{INSTALL_READY && <> · <a href={INSTALL}>Install in Jira</a></>}</p>
+          <div className="hero-art"><HeroCar /></div>
         </section>
-        <footer>Credits: commaai MIT material · <a href={`${REPO}/blob/main/docs/PRIVACY.md`}>Privacy</a> · <a href={`${REPO}/blob/main/docs/TERMS.md`}>Terms</a> · MIT licence · Built by 0xkinno · Scrutineer endpoint <code>/api/a2a</code></footer>
+
+        <section className="band paper">
+          <div className="wrap moment">
+            <div>
+              <p className="kicker">02 / The moment</p>
+              <h2>A camera fix that reached the brakes.</h2>
+              <p className="story">In June 2025 a software update meant to fix a Volvo's rearview camera left some cars with a brake defect, and NHTSA told owners to install a second update right away. A change to one system reached a safety function in another.</p>
+              <p className="story">Under ISO 26262 a person signs that each change was checked against everything it touches. Their tool lists the requirements, tests, code and pages they are allowed to open. It never says how many it left out.</p>
+            </div>
+            <div className="figs">
+              <a className="fig" href="https://www.nhtsa.gov/press-releases/volvo-recall-urgent-brake-failure-warning-select-vehicles"><b>{src.volvoRecall25V392Vehicles.toLocaleString('en-US')}</b><span>cars recalled after a camera update caused a brake defect</span><em>NHTSA 25V-392</em></a>
+              <a className="fig" href="https://www.wardsauto.com/news/fca-recalls-24k-jeep-wrangler-4xe-failed-software-update-nhtsa/805016"><b>{src.jeepRecall25V710VehiclesOver.toLocaleString('en-US')}+</b><span>vehicles recalled after an over-the-air update could cut drive power</span><em>NHTSA 25V-710</em></a>
+              <a className="fig" href={`${REPO}/blob/main/measure/out/nhtsa.json`}><b>{nh.overTheAirRemedy} <small>of {nh.vehicleRecalls2025}</small></b><span>US vehicle recalls in 2025 fixed over the air, counted by our script</span><em>measure/nhtsa.mjs</em></a>
+            </div>
+          </div>
+        </section>
+
+        <section className="band ink">
+          <div className="wrap">
+            <p className="kicker light">03 / The guarantee, measured live</p>
+            <h2>When something is hidden from the signer, Parc Fermé says so. Every time.</h2>
+            <div className="guarantee">
+              <div><b>{f.hiddenCaught} <small>of {f.hiddenInjected}</small></b><span>hidden items injected on a live Jira and Confluence site, all caught</span></div>
+              <div><b>{f.signingRefusedOnFaults} <small>of {f.faultRuns}</small></b><span>fault runs where signing was refused</span></div>
+              <div><b>{f.falseAlarms} <small>of {f.cleanRuns}</small></b><span>clean runs with a false alarm</span></div>
+            </div>
+            <p className="fine">Run by <code>scripts/faults.mjs</code> on {f.at}. Each run hid one to three connected items from the signer, traced, and restored them.</p>
+          </div>
+        </section>
+
+        <Reveal className="band paper" id="how">
+          <div className="wrap">
+            <p className="kicker">04 / How it works</p>
+            <h2>Four steps, one person signs.</h2>
+            <div className="quad">
+              <Glow n="01" icon={Icon.assign} title="Assign" text="Assign the change to Scrutineer in Jira, like a colleague. It traces, drafts the analysis and routes it to someone allowed to sign. It never signs." />
+              <Glow n="02" icon={Icon.trace} title="Trace, as you" text="Teamwork Graph is read as the signer. The app reads its own reach separately. Every item is marked seen, hidden from you, or not yet in the graph." />
+              <Glow n="03" icon={Icon.ask} title="Ask for access" text="A held item gets a way forward: ask its owner for access, or ask someone who can see it to co-sign. Approval is recorded and sealed." />
+              <Glow n="04" icon={Icon.sign} title="Sign, then the gate" text="Sign against a SHA-256 of what you saw. Re-verification tasks are filed. The workflow gate holds the change if anything moves after." />
+            </div>
+            <p className="principle">Agents decide what to do. Deterministic code decides what is true.</p>
+          </div>
+        </Reveal>
+
+        <Reveal className="band tint" id="try">
+          <div className="wrap">
+            <p className="kicker">05 / Try it here</p>
+            <h2>Be the supplier engineer who cannot see one page.</h2>
+            <p className="note">A recorded run of PFD-111 from {rec.recordedAt.slice(0, 10)}, real data. The engine below is the one the Jira app runs, bundled for your browser.</p>
+            <Replay />
+          </div>
+        </Reveal>
+
+        <Reveal className="band paper" id="proof">
+          <div className="wrap proof">
+            <div>
+              <p className="kicker">06 / Proof</p>
+              <h2>Tested on {o.commitsInRange.toLocaleString('en-US')} real commits.</h2>
+              <p>Pre-registered before the run, on the history of a public driving stack. As a test selector for the change a person signs, the trace names half the tests at twice the precision, and finds {o.onlyTraceFinds} changes a path filter cannot see.</p>
+              <p className="small">As an alarm over every commit it is weaker: file recall {o.fileRecallTracePct}% against {o.fileRecallPathFilterPct}%. It traces a change when a person assigns it; it is not a smoke alarm. <a href={`${REPO}/blob/main/docs/FINDINGS.md`}>Both directions are in the findings.</a></p>
+            </div>
+            <div className="chart">
+              <h3>Tests named per change</h3>
+              <Bar label="Path filter" v={o.filesPerCommitPathFilter} max={24} tone="a" />
+              <Bar label="Parc Fermé" v={o.filesPerCommitTrace} max={24} tone="b" />
+              <h3>Precision of the tests named</h3>
+              <Bar label="Path filter" v={o.filePrecisionPathFilterPct} max={16} tone="a" unit="%" />
+              <Bar label="Parc Fermé" v={o.filePrecisionTracePct} max={16} tone="b" unit="%" />
+              <p className="small">A trace answers in about two seconds. Batching took a walk from {facts.batching.sequentialSeconds} s to {facts.batching.batchedSeconds} s. {facts.tests.total} tests pass.</p>
+            </div>
+          </div>
+        </Reveal>
+
+        <Reveal className="band paper" id="built">
+          <div className="wrap">
+            <p className="kicker">07 / Built on Atlassian</p>
+            <h2>The graph answers as the person. That is the point.</h2>
+            <div className="prims">
+              <a href={`${REPO}/blob/main/core/src/queries.ts`}><b>Teamwork Graph</b><span>Persisted queries read the trace as the signer. A connector writes signed decisions back.</span></a>
+              <a href={`${REPO}/blob/main/web/api/a2a.ts`}><b>Forge remote agent</b><span>Scrutineer, assignable in Jira over A2A, served from Vercel.</span></a>
+              <a href={`${REPO}/blob/main/app/manifest.yml`}><b>Rovo</b><span>Steward with {facts.forge.rovoActions} actions and a skill, on the same engine.</span></a>
+              <a href={`${REPO}/blob/main/docs/MCP.md`}><b>MCP</b><span>The same tools for coding agents outside Jira.</span></a>
+              <a href={`${REPO}/blob/main/app/src/service/gate.ts`}><b>Forge</b><span>Panel, release room, workflow gate, ledger. {facts.forge.modulesDeclared} modules.</span></a>
+            </div>
+          </div>
+        </Reveal>
+
+        <section className="band ink" id="judges">
+          <div className="wrap judges">
+            <div>
+              <p className="kicker light">08 / For judges</p>
+              <h2>Two minutes, one account.</h2>
+              <ol>
+                <li>Install, open <b>Apps, Parc Fermé</b>, press <b>Load the safety case</b>.</li>
+                <li>Open <code>PFD-111</code>: 26 of 27, one page held by the vehicle maker, Sign refused.</li>
+                <li>Press <b>Ask for access</b>. In the release room, <b>Requests</b>, approve as the safety lead.</li>
+                <li>Back on the change: 27 of 27. Sign. The gate lets it through.</li>
+              </ol>
+            </div>
+            <div className="judge-cta">
+              <a className="btn primary" href={install}>Install in Jira</a>
+              {FILM_READY && <a className="btn ghost light" href={FILM}>Watch the film</a>}
+              <a className="btn ghost light" href={`${REPO}/blob/main/docs/JUDGE.md`}>Full judge path</a>
+              <a className="btn ghost light" href={REPO}>Source code</a>
+            </div>
+          </div>
+        </section>
       </main>
+
+      <footer className="foot">
+        <div className="wrap foot-in">
+          <span>Parc Fermé · Built by 0xkinno · MIT licence</span>
+          <span>Change history from commaai under MIT · <a href={`${REPO}/blob/main/docs/PRIVACY.md`}>Privacy</a> · <a href={`${REPO}/blob/main/docs/TERMS.md`}>Terms</a> · Scrutineer endpoint <code>/api/a2a</code></span>
+        </div>
+      </footer>
     </>
   );
 };

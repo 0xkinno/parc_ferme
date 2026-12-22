@@ -61,7 +61,7 @@ function App() {
   const askAccess = async () => {
     if (!key) return; setBusy(true); setInfo(undefined);
     const r = await call<{ key: string; existing?: boolean }>('access.request', { key });
-    if (isFailure(r)) setInfo(r.message); else { setInfo(r.existing ? `Already asked: ${r.key}.` : `Asked for access: ${r.key}.`); await load(key, true); }
+    if (isFailure(r)) setInfo(r.message); else { setInfo(undefined); await load(key, true); }
     setBusy(false);
   };
   const openCosign = async () => { if (!key) return; setBusy(true); const r = await call<{ people: Person[]; note: string }>('access.cosign.list', { key }); if (isFailure(r)) setInfo(r.message); else { setPeople(r); setPicked([]); } setBusy(false); };
@@ -110,11 +110,11 @@ function App() {
             <div className="ask" role="region" aria-label="Held items">
               <h3>{t.words.hidden || `${a.coverage.hiddenFromYou} connected items are held by someone else.`}</h3>
               <p className="muted">Held by someone else. You cannot sign until you have seen it.</p>
-              {openReq ? <p><span className="pill hold">Waiting</span> You asked on {day(openReq.createdAt)}: <span className="mono">{openReq.key}</span>. This page refreshes when it is approved.</p> : (
-                <div className="row">
-                  <button className="primary" disabled={busy} onClick={askAccess}>Ask for access</button>
-                  <button disabled={busy} onClick={openCosign}>Ask someone who can see it to co-sign</button>
-                </div>)}
+              {openReq && <p><span className="pill hold">Waiting</span> You asked on {day(openReq.createdAt)}: <span className="mono">{openReq.key}</span>. This page refreshes when it is approved.</p>}
+              <div className="row">
+                {!openReq && <button className="primary" disabled={busy} onClick={askAccess}>Ask for access</button>}
+                {!people && <button disabled={busy} onClick={openCosign}>Ask someone who can see it to co-sign</button>}
+              </div>
               {people && (<div>
                 {people.people.length === 0 ? <p className="muted">{people.note}</p> : <>
                   <ul className="people">{people.people.map(p => <li key={p.accountId}><label><input type="checkbox" checked={picked.includes(p.accountId)} onChange={e => setPicked(e.target.checked ? [...picked, p.accountId] : picked.filter(x => x !== p.accountId))} /> {p.displayName}</label></li>)}</ul>
@@ -122,6 +122,12 @@ function App() {
               </div>)}
               {info && <p role="status">{info}</p>}
             </div>)}
+          {t.state === 'SIGNED' && t.signature && (<div className="sigcard" role="status">
+            <div className="stamp">Signed <span className="mono">{t.signature.snapshotHash.slice(0, 12)}</span></div>
+            <p>By <b>{t.signature.signedBy}</b> on {day(t.signature.signedAt)}. {t.signature.statement}</p>
+            {t.signature.accessGrants?.length ? <p className="muted">Cites {t.signature.accessGrants.length} access {t.signature.accessGrants.length === 1 ? 'grant' : 'grants'}: {t.signature.accessGrants.map(g => g.request).join(', ')}. Sealed to this analysis.</p> : null}
+            <p className="muted">Snapshot <span className="mono">{t.signature.snapshotHash.slice(0, 32)}</span></p>
+          </div>)}
           {a.coverage.hiddenFromYou === 0 && t.grants.length > 0 && t.state !== 'SIGNED' && <div className="notice ok" role="status">Access granted by {t.grants[t.grants.length - 1]!.approverName ?? 'the item owner'}, {day(t.grants[t.grants.length - 1]!.at)}. You can now see all {total}.</div>}
         </div>
       </div>
@@ -153,11 +159,7 @@ function App() {
         </tbody>
       </table>
       <hr className="rule" />
-      {t.state === 'SIGNED' && t.signature ? (<>
-        <div className="stamp" role="status">Signed <span className="mono">{t.signature.snapshotHash.slice(0, 12)}</span></div>
-        <p>By <span className="mono">{t.signature.signedBy}</span> on {day(t.signature.signedAt)}. {t.signature.statement}</p>
-        {t.signature.accessGrants?.length ? <p className="muted">Cites {t.signature.accessGrants.length} access {t.signature.accessGrants.length === 1 ? 'grant' : 'grants'}: {t.signature.accessGrants.map(g => g.request).join(', ')}. Sealed to this analysis.</p> : null}
-      </>) : (<>
+      {t.state === 'SIGNED' && t.signature ? null : (<>
         {a.coverage.hiddenFromYou > 0 && <div className="notice" role="status">{t.refusal.COVERAGE_INCOMPLETE}</div>}
         {a.coverage.complete && undecided > 0 && <div className="notice" role="status">{t.refusal.ITEMS_UNDECIDED} {undecided} left.</div>}
         {refused.map(r => <div key={r} className="notice err" role="alert">{t.refusal[r] ?? r}</div>)}

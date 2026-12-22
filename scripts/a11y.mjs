@@ -11,7 +11,7 @@ const srv = createServer((q, s) => { let p = join(root, q.url.split('?')[0]); if
 const url = `http://127.0.0.1:${srv.address().port}/`;
 const axe = readFileSync(join(process.cwd(), 'node_modules/axe-core/axe.min.js'), 'utf8');
 const b = await chromium.launch(); let bad = 0;
-for (const w of [390, 768, 1280]) for (const who of ['Owner', 'Second member']) {
+for (const w of [390, 768, 1280]) for (const who of ['Vehicle maker', 'Supplier engineer']) {
   const p = await b.newPage({ viewport: { width: w, height: 900 }, reducedMotion: 'reduce' });
   await p.goto(url); await p.waitForTimeout(1500); await p.getByRole('tab', { name: who }).click();
   await p.addScriptTag({ content: axe });

@@ -68,7 +68,7 @@ html[data-color-mode="dark"] .notice.err { background:#3A1612; border-color:#F97
 .dot { width:10px; height:10px; border-radius:50%; display:inline-block; }
 .dot.hollow { background:transparent; border:2px solid var(--flag); }
 .ask { border:1px solid var(--flag); background:var(--flag-bg); padding:12px 14px; margin:12px 0; border-radius:4px; }
-.ask h3 { margin:0 0 4px; }
+.ask h3 { margin:0 0 6px; font:600 15px/1.45 Geist, system-ui, sans-serif; }
 .ask .row { display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; }
 .people { list-style:none; margin:8px 0; padding:0; display:grid; gap:4px; }
 .stamp { display:inline-flex; align-items:center; gap:10px; border:2px solid var(--signed); color:var(--signed); padding:8px 14px; border-radius:4px; font-weight:600; transform:rotate(-1.2deg); }
@@ -85,3 +85,7 @@ html[data-color-mode="dark"] .steps li { background:#1D222C; }
 .empty { text-align:center; padding:28px 12px; border:1px dashed var(--rule); border-radius:6px; }
 .empty p { margin:4px 0 12px; }
 .sr { position:absolute; left:-9999px; }
+
+.sigcard { border:1px solid var(--signed, #1E9E61); border-radius:8px; padding:16px 18px; margin:12px 0; background:color-mix(in srgb, #1E9E61 7%, transparent); }
+.sigcard .stamp { margin:0 0 10px; }
+.sigcard p { margin:6px 0; }

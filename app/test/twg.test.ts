@@ -34,6 +34,14 @@ describe('teamwork graph adapter', () => {
       [QUERIES.remoteLinks!.name]: [{ link: { __typename: 'JiraWorkItemRemoteLink', title: 'H', webUrl: 'https://x.atlassian.net/wiki/spaces/SC/pages/1002' } }] }) });
     expect((await twg.trace('1')).nodes).toEqual([]);
   });
+  it('a page the graph returns counts as seen only when the signer can open it', async () => {
+    const twg = createTwg(principal(world(), 'bob'), { keys, run: runnerWith({
+      [QUERIES.remoteLinks!.name]: [{ link: { __typename: 'JiraWorkItemRemoteLink', title: 'H', webUrl: 'https://x.atlassian.net/wiki/spaces/SC/pages/1002' } }],
+      'page:1002': [{ p: { __typename: 'ConfluencePage', title: 'Hazard analysis, lateral control' } }] }) });
+    const v = await twg.trace('1');
+    expect(v.nodes.find(n => n.id === 'page/1002')).toBeUndefined();
+    expect(v.detail?.some(d => d.startsWith('page 1002:graph-returned'))).toBe(true);
+  });
   it('drops a linked work item the signer cannot open through REST', async () => {
     const w = world(); w.issues[1]!.hiddenFrom = ['bob'];
     const twg = createTwg(principal(w, 'bob'), { keys, run: runnerWith({ [QUERIES.links!.name]: [{ other: { __typename: 'JiraWorkItem', id: '2' } }] }) });

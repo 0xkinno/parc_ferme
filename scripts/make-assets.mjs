@@ -24,7 +24,7 @@ await page.screenshot({ path: out + 'banner.png', clip: { x: 0, y: 0, width: 128
 const card = page.locator('#try'); await card.scrollIntoViewIfNeeded(); await page.waitForTimeout(900);
 const shot = async name => { await page.waitForTimeout(450); await card.screenshot({ path: name }); };
 await page.getByRole('tab', { name: 'Owner' }).click(); await shot(out + 'panel-owner.png');
-await page.getByRole('tab', { name: 'Second member' }).click(); await shot(out + 'panel-held.png');
+await page.getByRole('tab', { name: 'Second member' }).click(); await shot(out + 'shot-held.png');
 const frames = [];
 const frame = async (n, hold) => { const f = `${tmp}/f${String(frames.length).padStart(2, '0')}.png`; await shot(f); frames.push([f, hold]); };
 await frame(0, 2.2);
@@ -47,7 +47,7 @@ ims[0].save('${out}loop.gif', save_all=True, append_images=ims[1:], duration=[in
 
 // Gallery thumbnails, 3:2, 1600x1067: one promise in display serif beside the real card.
 const t = await ctx.newPage(); await t.setViewportSize({ width: 800, height: 534 });
-const shotUrl = 'data:image/png;base64,' + fs.readFileSync(out + 'panel-held.png').toString('base64');
+const shotUrl = 'data:image/png;base64,' + fs.readFileSync(out + 'shot-held.png').toString('base64');
 const variants = [
   ['A', 'A car software change leaves parc fermé only after its signer has seen everything it touches.'],
   ['B', 'Shipping an update? Know what it touches before you sign.'],

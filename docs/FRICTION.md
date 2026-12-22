@@ -31,3 +31,7 @@ OAuth consent succeeds from a generic client, then tool listing fails with `Prot
 ## An app-only page restriction hides the page from site admins
 
 Restricting a Confluence page to the app makes it return 404 for the owner too, which is what lets one reviewer see the held-item moment alone. It also means the admin cannot open the page to check it. The release room's Requests tab is the only way to grant read.
+
+## Teamwork Graph and restricted pages
+
+On 2026-12-22 the persisted page query returned a Confluence page restricted to the app as if the site owner could see it, while the owner's own REST read of the same page returned 404. For a tool whose purpose is to show a person what they cannot see, this is the one answer that must not be wrong. Parc Fermé now confirms every page the graph returns with the person's own read before counting it as seen. The same day, linked work items came back one hop deep and included the app's own filed tasks; we skip those and read deeper hops from Jira as the person. Both are written down in `docs/PLATFORM_PROBE.md` rows 14 and 15.

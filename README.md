@@ -1,14 +1,16 @@
 # Parc Fermé
 
-![Tests](https://img.shields.io/badge/tests-207%20passing-1E9E61) ![Hidden items caught](https://img.shields.io/badge/hidden%20items%20caught-38%20of%2038-0B1830) ![False alarms](https://img.shields.io/badge/false%20alarms-0%20of%2020-0B1830) ![Forge](https://img.shields.io/badge/built%20on-Forge-1868DB) ![Teamwork Graph](https://img.shields.io/badge/Teamwork%20Graph-read%20as%20the%20signer-38C6E8) ![Licence](https://img.shields.io/badge/licence-MIT-lightgrey)
-
 **Parc Fermé gives automotive safety engineers the context to ship with confidence: assign a change to Scrutineer in Jira, and Teamwork Graph shows the signer everything it reaches, including what is hidden from them, before the change can leave parc fermé.**
 
-[![Parc Fermé: every change to a car's software, traced before anyone signs](docs/images/banner.png)](https://parc-ferme-wheat.vercel.app)
+In plain words: when a software change to a car reaches a safety function, one engineer signs that they checked everything it touches. Parc Fermé is the Jira app that shows them what they cannot see, and holds the change until they have. *Parc fermé* is the sealed area where a race car waits, untouched, until the stewards release it.
+
+![Tests](https://img.shields.io/badge/tests-207%20passing-1E9E61) [![Hidden items caught in live fault runs](https://img.shields.io/badge/hidden%20items%20caught%2C%20live%20fault%20runs-38%20of%2038-0B1830)](docs/FAULTS.md) [![False alarms](https://img.shields.io/badge/false%20alarms-0%20of%2020-0B1830)](docs/FAULTS.md) ![Forge](https://img.shields.io/badge/built%20on-Forge-1868DB) ![Teamwork Graph](https://img.shields.io/badge/Teamwork%20Graph-read%20as%20the%20signer-38C6E8) ![Licence](https://img.shields.io/badge/licence-MIT-lightgrey)
+
+[![Every change to a car's software, traced before anyone signs](docs/images/banner.png)](https://parc-ferme-wheat.vercel.app)
 
 **[Install on your Jira][install]** · **[Watch the film][film]** · **[Try it in your browser](https://parc-ferme-wheat.vercel.app/#try)** · **[Judge steps](docs/JUDGE.md)** · App ID `917c9727-4e5e-4668-81e5-e76a0d993952`
 
-In June 2025 a software update meant to fix a Volvo's rearview camera left some cars with a brake defect, and NHTSA told owners to install a second update right away ([25V-392](https://www.nhtsa.gov/press-releases/volvo-recall-urgent-brake-failure-warning-select-vehicles)). A change to one system reached a safety function in another. Under ISO 26262, before a change like that ships, a functional safety engineer signs that it was checked against everything it touches. Their tools show them the requirements, tests, code and pages they are allowed to open, and never say how many they left out. Parc Fermé is the Jira app that shows that person everything the change reaches, including what they cannot see, and holds the change until they have.
+In June 2025 a software update meant to fix a Volvo's rearview camera left some cars with a brake defect, and NHTSA told owners to install a second update right away ([25V-392](https://www.nhtsa.gov/press-releases/volvo-recall-urgent-brake-failure-warning-select-vehicles)). A change to one system reached a safety function in another. Under ISO 26262, before a change like that ships, a functional safety engineer signs that it was checked against everything it touches. Their tools show them the requirements, tests, code and pages they are allowed to open, and never say how many they left out. Parc Fermé counts what was left out, gives the signer a way to see it, and keeps the change from shipping until they have.
 
 | What happened | Source |
 |---|---|
@@ -25,7 +27,7 @@ In June 2025 a software update meant to fix a Volvo's rearview camera left some 
 1. **Install** from the link above on a Jira and Confluence site. Open **Apps, Parc Fermé** and press **Load the safety case**. About a minute; nothing outside the new project is touched.
 2. **Open `PFD-111`.** The panel says *You can see 26 of 27 connected items*. One hazard analysis page is held by the vehicle maker. **Sign** is refused.
 3. **Press Ask for access.** A Jira work item is filed for one Confluence page. It never shows the page's title.
-4. **In the release room, open Requests** and approve as the maker's safety lead. Back on the change, the panel re-traces by itself: **27 of 27**, the page marked *access granted*.
+4. **In the release room, open Requests** and approve as the maker's safety lead. In the demo one account plays both roles so a judge can run the loop alone; on a real site the approver is another person, and the signature records who approved. Back on the change, the panel re-traces by itself: **27 of 27**, the page marked *access granted*.
 5. **Decide each item and sign.** Re-verification tasks are filed, the workflow gate lets the change through, and the evidence bundle verifies offline.
 
 | | |
@@ -33,21 +35,21 @@ In June 2025 a software update meant to fix a Volvo's rearview camera left some 
 | ![26 of 27: one page held, Ask for access](docs/images/shot-held.png) | ![The request is filed and waiting](docs/images/shot-asked.png) |
 | **Held.** The coverage meter, the reach map with one hollow amber ring, and the way forward. | **Asked.** A request filed as a work item. The panel looks again every few seconds. |
 | ![The release room's Requests tab](docs/images/shot-requests.png) | ![27 of 27, signed, citing the grant](docs/images/shot-signed.png) |
-| **Approved.** The safety lead opens the page to this signer only, and the approval is recorded. | **Signed.** Against a SHA-256 of what the signer saw, with the access grant sealed inside. |
+| **Approved.** The safety lead opens the page to this signer only, and the approval is recorded. One account plays both roles in the demo. | **Signed.** Against a SHA-256 of what the signer saw, with the access grant sealed inside. |
 
 ## Who it is for
 
-The functional safety manager and the change author at a carmaker or a supplier, working under ISO 26262 and UN R156, with the safety case in Jira and Confluence. The hidden part is real: ISO 26262-8 clause 5 splits development between the vehicle maker and its suppliers, and each side holds work the other cannot open. The person who signs is a person. Everyone else on the change, human or agent, helps them see.
+The functional safety manager and the change author at a carmaker or a supplier, working under ISO 26262 (the automotive functional safety standard, where ASIL D is the strictest level) and UN R156 (software updates), with the safety case in Jira and Confluence. The hidden part is real: ISO 26262-8 clause 5 splits development between the vehicle maker and its suppliers, and each side holds work the other cannot open. The person who signs is a person. Everyone else on the change, human or agent, helps them see.
 
-Safety and requirements apps for Jira already sell to this audience, which tells us it pays. Parc Fermé does three things they do not: it reads the trace **as the signer** and counts what they cannot see, it gives a held item **a way forward** instead of a dead end, and it **seals what the signer saw** into a signature that a workflow gate enforces.
+UN R156 has required a certified software update management system for every new vehicle registered in the EU since July 2024. Safety and requirements apps for Jira already sell to these teams. Parc Fermé does three things those apps do not: it reads the trace **as the signer** and counts what they cannot see, it gives a held item **a way forward** instead of a dead end, and it **seals what the signer saw** into a signature that a workflow gate enforces.
 
 ## What it does
 
-1. **Assign.** A change is assigned to **Scrutineer**, a Forge remote agent on Vercel, like a colleague. It traces, drafts the impact analysis and routes it to someone allowed to sign. It never signs.
+1. **Assign.** A change is assigned to an agent called **Scrutineer** (a Forge remote agent on Vercel), like a colleague. It traces, drafts the impact analysis and routes it to someone allowed to sign. It never signs.
 2. **Trace, as you.** The **Jira issue panel** reads the trace through **Teamwork Graph** as the signer, reads the app's own reach through Jira and Confluence separately, and marks every item.
-3. **Ask.** A held item gets **Ask for access** and **Ask someone who can see it to co-sign**. The **release room** (a Jira global page) has a Requests tab where the safety lead approves.
+3. **Ask.** A held item gets **Ask for access** and **Ask someone who can see it to co-sign**. The **release room**, a Jira page for each release, has a Requests tab where the safety lead approves.
 4. **Sign.** The signature binds a hash of the trace, the decisions and any access grant, kept in **Forge storage and entity properties**. Re-verification tasks are filed as Jira work items.
-5. **Hold.** A **workflow validator** keeps the change in parc fermé until a current signature exists, and holds it again if the change reaches anything new. **Steward**, a Rovo agent, answers the same questions in chat and over **MCP**.
+5. **Hold.** A **workflow validator** keeps the change in parc fermé until a current signature exists, and holds it again if the change reaches anything new. A Rovo chat agent called **Steward** answers the same questions in chat and over **MCP**.
 
 ## Why Teamwork Graph, and why it has to be read as you
 
@@ -112,19 +114,6 @@ snapshotHash = SHA-256( what the signer could see )      reachHash = SHA-256( wh
 
 Every number in this file is generated into [`docs/FACTS.json`](docs/FACTS.json) by `node scripts/make-facts.mjs`, and CI fails if the README holds one that is not there.
 
-## Claims and where they are tested
-
-| Claim | Code | Test |
-|---|---|---|
-| Signing is refused while any connected item is hidden | `engine/src/coverage.ts`, `app/src/service/sign.ts` | `engine/test/coverage.test.ts`, `app/test/service.test.ts` |
-| A request never leaks a hidden title; approval adds exactly one reader | `app/src/service/requests.ts` | `app/test/requests.test.ts` |
-| A forged access grant fails verification | `engine/src/signature.ts` | `engine/test/grants.test.ts` |
-| A page the graph returns counts as seen only if the signer can open it | `core/src/twg.ts` | `app/test/twg.test.ts` |
-| The signature binds a SHA-256 of the canonical trace | `engine/src/signature.ts` | `engine/test/signature.test.ts` |
-| A tampered evidence bundle fails offline | `scripts/verify-bundle.mjs` | `engine/test/bundle-cli.test.ts` |
-| The gate holds an unsigned or changed change | `app/src/service/gate.ts` | `app/test/service.test.ts` |
-| Scrutineer rejects forged, expired and wrong-audience tokens | `web/lib/forge.ts` | `web/test/scrutineer.test.ts` |
-
 ## What is live and what is designed
 
 | | State, 2026-12-22 |
@@ -136,16 +125,6 @@ Every number in this file is generated into [`docs/FACTS.json`](docs/FACTS.json)
 | Teamwork Graph teams for independence | Two teams created; until the graph returns them, independence falls back to Jira groups and the panel says so |
 | Decision connector | Connected, decisions accepted; "Decided before" is served from the ledger |
 | Outside MCP client | Authorises; listing tools not yet observed from outside, [MCP](docs/MCP.md) |
-
-## Judging criteria
-
-| Criterion | Where to look |
-|---|---|
-| Technological Implementation | Eight Forge modules, a remote agent, persisted graph queries and a connector in [`app/manifest.yml`](app/manifest.yml); the live fault campaign; [PLATFORM_PROBE](docs/PLATFORM_PROBE.md) |
-| Design | The panel and release room above, the [landing](https://parc-ferme-wheat.vercel.app), [DESIGN](docs/DESIGN.md) |
-| Potential Impact | The recalls at the top, the NHTSA count, the signer's real split of maker and supplier |
-| Innovation/Idea | A signature that records what the signer could not see, and a way to fix it before signing |
-| Presentation | [The film][film], the two-minute path, [judge steps](docs/JUDGE.md) |
 
 It will not sign for anyone, never lets a hidden item through and does not claim certification. It records a decision and exactly what the person who made it could see.
 
@@ -159,6 +138,29 @@ npx parcferme-verify bundle.json # check an evidence bundle offline
 ```
 
 Admin steps (connector, graph scopes, gate on a workflow) are a self-ticking checklist in the release room's Setup tab, and in [HUMAN_STEPS](docs/HUMAN_STEPS.md).
+
+## Claims and where they are tested
+
+| Claim | Code | Test |
+|---|---|---|
+| Signing is refused while any connected item is hidden | `engine/src/coverage.ts`, `app/src/service/sign.ts` | `engine/test/coverage.test.ts`, `app/test/service.test.ts` |
+| A request never leaks a hidden title; approval adds exactly one reader | `app/src/service/requests.ts` | `app/test/requests.test.ts` |
+| A forged access grant fails verification | `engine/src/signature.ts` | `engine/test/grants.test.ts` |
+| A page the graph returns counts as seen only if the signer can open it | `core/src/twg.ts` | `app/test/twg.test.ts` |
+| The signature binds a SHA-256 of the canonical trace | `engine/src/signature.ts` | `engine/test/signature.test.ts` |
+| A tampered evidence bundle fails offline | `scripts/verify-bundle.mjs` | `engine/test/bundle-cli.test.ts` |
+| The gate holds an unsigned or changed change | `app/src/service/gate.ts` | `app/test/service.test.ts` |
+| Scrutineer rejects forged, expired and wrong-audience tokens | `web/lib/forge.ts` | `web/test/scrutineer.test.ts` |
+
+## Judging criteria
+
+| Criterion | Where to look |
+|---|---|
+| Technological Implementation | Eight Forge modules, a remote agent, persisted graph queries and a connector in [`app/manifest.yml`](app/manifest.yml); the live fault campaign; [PLATFORM_PROBE](docs/PLATFORM_PROBE.md) |
+| Design | The panel and release room above, the [landing](https://parc-ferme-wheat.vercel.app), [DESIGN](docs/DESIGN.md) |
+| Potential Impact | The recalls at the top, the NHTSA count, the signer's real split of maker and supplier |
+| Innovation/Idea | A signature that records what the signer could not see, and a way to fix it before signing |
+| Presentation | [The film][film], the two-minute path, [judge steps](docs/JUDGE.md) |
 
 **Repository.** `engine/` decision code · `core/` graph and Jira readers, ledger · `app/` the Forge app · `ui/` panel and release room · `web/` landing and Scrutineer · `measure/` pre-registered studies · `scripts/` checks and campaigns · `docs/` evidence.
 

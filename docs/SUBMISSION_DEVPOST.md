@@ -14,7 +14,9 @@ The shape is the same each time: a change to one system reached a safety functio
 
 ## What it does
 
-The two-minute loop, on one account:
+When a software change to a car reaches a safety function, one engineer must sign that they checked everything it touches. Parc Fermé is the Jira app that shows them what they cannot see, and holds the change until they have. (*Parc fermé* is the sealed area where a race car waits, untouched, until the stewards release it.)
+
+The two-minute loop, on one account (in the demo one account plays both the signer and the approving safety lead; on a real site they are two people):
 
 1. Install, open **Apps, Parc Fermé** and press **Load the safety case**: a real change history from a public driver-assistance codebase, loaded into a new project in about a minute.
 2. Open `PFD-111`. The panel says **You can see 26 of 27 connected items**. A hazard analysis page is held by the vehicle maker. **Sign** is refused.

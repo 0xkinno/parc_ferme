@@ -5,6 +5,8 @@ import '../shared/styles.css';
 import { call, isFailure } from '../shared/api';
 import { ReachMap, LEGEND } from '../shared/ReachMap';
 
+const WHO: Record<string, string> = { I0: 'any engineer', I1: 'a different person from the author', I2: 'from outside the author\'s team', I3: 'from outside the author\'s department' };
+
 type Impact = 'REVERIFY' | 'REVIEW' | 'NOT_AFFECTED';
 interface Node { id: string; kind: string; key?: string; title?: string; asil?: string; visibility: 'SEEN' | 'HIDDEN_FROM_YOU' | 'NOT_YET_IN_GRAPH' | 'SCOPE_GAP'; hop: number }
 interface Item { nodeId: string; impact: Impact; reason: string }
@@ -104,7 +106,7 @@ function App() {
           </div>
         </div>
         <div>
-          <p className="muted">Highest ASIL {a.asilMax}. Independence {a.independenceRequired} required. {a.eligibleSigners.length} eligible {a.eligibleSigners.length === 1 ? 'signer' : 'signers'}.</p>
+          <p className="muted">Highest safety level ASIL {a.asilMax}{a.asilMax === 'D' ? ', the strictest' : ''}. The signer must be {WHO[a.independenceRequired] ?? 'independent'} ({a.independenceRequired}): {a.eligibleSigners.length} eligible {a.eligibleSigners.length === 1 ? 'person' : 'people'}.</p>
           {t.state === 'STALE' && <div className="notice" role="status">{t.refusal.STALE}</div>}
           {a.coverage.hiddenFromYou > 0 && t.state !== 'SIGNED' && (
             <div className="ask" role="region" aria-label="Held items">
